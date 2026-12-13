@@ -21,9 +21,10 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | `references/design-foundations.md` | デザインの土台（原則、書体、本文、見出し、余白、色、角丸、影）を決める手順 |
 | `assets/design-picker.html` | 土台を順番にビジュアルで選び、JSON・Panda の preset・原則の下書きを書き出すツール。ユーザーに開いてもらって使う |
 | `assets/design-sample.example.js` | design-picker.html の右側に出す「作るアプリの見本」の例（架空のアプリ）。書き方は `references/design-foundations.md` の「アプリの見本を用意する」 |
-| `references/design-system.md` | トークン、レシピ、部品、読み込み中の表示、モーション、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
-| `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
+| `references/design-system.md` | トークン、レシピ、部品、読み込み中の表示、モーション（動きを付ける場所の表を含む）、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
+| `references/testing.md` | Vitest、Storybook、動きのあるテストと録画、PBT、Mutation Testing |
 | `references/deploy-cloudflare.md` | 公開（任意）。Cloudflare Workers の静的アセットに、`cf` で公開する手順 |
+| `templates/src/shared/lib/motion/`、`templates/src/shared/ui/motion/`、`templates/src/shared/ui/auto-height/` | 状態の変化に動きを付ける部品（FLIP の `createLayoutAnimation` と `Motion`、高さを追う `AutoHeight` など）の実装とテスト。プロジェクトの `src/shared/` の同じ場所にコピーして使う（`references/design-system.md` の「動きを付ける道具」を参照） |
 | `templates/tools/oxlint/ui-rules/` | UI の独自 lint ルール 5 つの実装とテスト。プロジェクトの `tools/oxlint/ui-rules/` にコピーして使う（`references/design-system.md` を参照） |
 | `scripts/find-similar-jsx.ts` と `scripts/find-similar-jsx/` | 似た JSX とスタイルを洗い出すスクリプト（入口のファイルと、それが読むモジュールのフォルダ）。両方をプロジェクトの `scripts/` にコピーして使う（`references/tooling.md` を参照） |
 
@@ -94,6 +95,8 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 - **デザインシステムは、手順 0 でユーザーが貼り付けた内容から作る。** 貼り付けられた内容のとおりに 3 つのファイル（選んだ結果の JSON、preset、原則の下書き）を作り、preset を `panda.config.ts` に追加する。値を AI が勝手に決めない。まだ貼り付けられていなければ、ここで止めて待つ。
 - **ページを作る前に、`references/design-system.md` の「最初にそろえる部品」（`Heading` / `Text`、`Link`、`Card`、`PageLayout`、`ErrorState`、`EmptyState`、`Skeleton`、操作部品）をすべて用意する。**
 - UI の独自 lint ルールも、ページを作る前に用意し、テストを通しておく。スキルの `templates/tools/oxlint/ui-rules/` をコピーして使い、新しく書き直さない。
+- 動きを付ける部品（`Motion`、`AutoHeight` と `shared/lib/motion`）も、ページを作る前に用意し、テストを通しておく。スキルの `templates/src/shared/` のひな形をコピーして使い、新しく書き直さない。
+- **ページを作るときは、画面で状態が変わる場所（オーバーレイの開閉、項目の追加・削除・並べ替え、ドラッグ、高さが変わる所、空の表示との入れ替わり、数の変化、言語の切り替えなど）を洗い出し、`docs/motion-inventory.md` に一覧を作って、すべてに動きを付ける。** どの変化にどの動きを付けるかは、`references/design-system.md` の「動きを付ける場所」の表に従う。表示を一瞬で切り替えたままにしない。
 
 ### 5. テスト環境を整える
 `references/testing.md` に従って、Vitest の projects、Storybook、MSW、fast-check、Stryker を用意する。
@@ -107,7 +110,9 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
   - 型安全、データ取得、日付、i18n の方針
   - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
   - 読み込み中はスケルトン（読み込み後と同じ大きさ）にし、スピナーを使わないこと
-  - モーションの原則（操作への反応として使う、既定は EaseOutQuint で 0.35 秒以内、軽い操作に跳ね返りを付けない、出るときは即座・消えるときはフェード、途中で中断できる、ホバーは強調だけ）
+  - モーションの原則（操作への反応として使う、既定は EaseOutQuint で 0.35 秒以内、軽い操作に跳ね返りを付けない、ボタンやメニューは出るときは即座・消えるときはフェード、途中で中断できる、ホバーは強調だけ）
+  - 状態の変化を一瞬で切り替えないこと。`docs/motion-inventory.md` に状態の変化と付けた動きの一覧を置き、表示が変わる場所を足したら、一覧と動きも足すこと。位置の変わる要素は `Motion` と `createLayoutAnimation()` の `animate()`、高さの変わる所は `AutoHeight` で動かし、ページに時間や keyframes を書かないこと
+  - 主な操作を変えたら `pnpm motion:record` で録画し直し、動きを確かめること
   - テストの書き方と置き場所
   - 作業後に `pnpm check` を実行すること
   - lint エラーを無効化コメントや設定の変更で黙らせないこと（直せない場合は理由を報告する）
@@ -124,6 +129,7 @@ pnpm test            # unit + storybook
 pnpm test:coverage
 pnpm test:mutation   # stryker（差分）
 pnpm knip / steiger / size / storybook
+pnpm motion:record   # 主な操作の録画（開発サーバーを動かして手で実行。check には含めない）
 pnpm check           # lint（命名規則を含む） / format チェック / typecheck / test / knip / steiger
 ```
 
@@ -134,11 +140,13 @@ pnpm check           # lint（命名規則を含む） / format チェック / t
    - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、TanStack Query と MSW のモック API、Temporal の日付表示、読み込み中のスケルトンを使う）。見た目はすべて `shared/ui` の部品で作り、ページの `css()` には配置と余白しか書かない
    - その Page のテストと、play 関数つきのストーリーをコロケーションして置く
    - PBT を使ったテストを1つ（branded type か日付のロジック）
-4. ライブラリの互換性の確認結果と、RC 版などで固定したバージョンの一覧を報告する。
+   - その Page の `docs/motion-inventory.md`。画面で状態が変わる場所をすべて載せ、すべてに動きを付ける
+4. 主な操作を Playwright で録画して `docs/motion/` に置き、一瞬で切り替わる所がないことを確かめる（静止画では動きが分からないため）。動きを減らす設定でも1回録画する。やり方は `references/testing.md` の「動きを録画して確かめる」に従う。
+5. ライブラリの互換性の確認結果と、RC 版などで固定したバージョンの一覧を報告する。
 
 ### 8. 公開する（任意）
 公開先を Cloudflare Workers にする場合は、`references/deploy-cloudflare.md` に従う。ほかの公開先を使う場合や、まだ公開しない場合は、この手順を飛ばしてよい。
 
 ## この構成に含めないもの
 Playwright による E2E テスト、ビジュアルリグレッションテスト、エラー監視。
-（Vitest のブラウザモードで Playwright を使うのは問題ない）
+（Vitest のブラウザモードで Playwright を使うことと、動きを確かめるために Playwright で録画することは問題ない）

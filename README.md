@@ -25,8 +25,8 @@ skills/solid-fsd-setup/
 │   ├── architecture.md          # FSD、Pages First、ルーティング、データ取得の置き場所
 │   ├── coding-policies.md       # Valibot、データ取得、t3-env、Temporal、Paraglide
 │   ├── design-foundations.md    # デザインの土台（原則・文字・色など）を決める手順
-│   ├── design-system.md         # トークン、レシピ、部品、モーション、独自 lint ルール
-│   ├── testing.md               # Vitest、Storybook、PBT、Mutation Testing
+│   ├── design-system.md         # トークン、レシピ、部品、モーション（動きを付ける場所）、独自 lint ルール
+│   ├── testing.md               # Vitest、Storybook、動きのテストと録画、PBT、Mutation Testing
 │   └── deploy-cloudflare.md     # 公開（任意）: Cloudflare Workers と cf
 ├── assets/
 │   ├── design-picker.html       # デザインの土台を順番に選ぶツール
@@ -35,6 +35,9 @@ skills/solid-fsd-setup/
 │   ├── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し（入口）
 │   └── find-similar-jsx/        # 入口が読むモジュール
 └── templates/
+    ├── src/shared/lib/motion/   # 状態の変化に動きを付ける処理（FLIP、高さ、数）と、そのテスト
+    ├── src/shared/ui/motion/    # FLIP で追う要素の入れ物（Motion）
+    ├── src/shared/ui/auto-height/ # 高さをなめらかに変える入れ物（AutoHeight）
     └── tools/oxlint/ui-rules/   # UI の独自 lint ルール（実装とテスト）
 ```
 
@@ -71,6 +74,17 @@ cp -r solid-fsd-setup/skills/solid-fsd-setup ~/.claude/skills/
 インストール後、エージェントに「Solid 2.0 + FSD でプロジェクトをセットアップして」のように依頼すると、スキルが使われます。
 
 スキルに対応していないエージェントでも、`SKILL.md` と `references/` をそのまま指示として渡せば使えます。
+
+## 変更点
+
+### 2026-12-13: 状態の変化に最初から動きを付ける
+- `references/design-system.md` の「モーション」に「動きを付ける場所」の表を足しました。オーバーレイの開閉、項目の追加・削除・並べ替え、ドラッグ、高さが変わる所、空の表示との入れ替わり、数の変化、言語の切り替えなどについて、付ける動き、時間のトークン、動きを減らす設定のときの動きを決めています。
+- ページを作るときに、画面で状態が変わる場所を `docs/motion-inventory.md` に洗い出してすべてに動きを付けることと、主な操作を Playwright で録画して確かめることを、手順と完了条件に足しました。
+- モーダルの時間を、動く距離で分けました。中央に出るモーダルは `base`（350ms）、画面の端から出るシートは `modal`（600ms 前後）です。`fast`（150ms）のトークンを足しました。
+- `height` を動かしてよい条件を書きました。
+- FLIP（`createLayoutAnimation`、`Motion`）と `AutoHeight` のひな形を `templates/src/shared/` に入れました。
+- `references/testing.md` に、テストで動きの終わりを待つ書き方と、録画のやり方を足しました。
+- ボタンやメニューを「出るときは即座、消えるときはフェード」にする決まりは変えていません。
 
 ## 注意
 
