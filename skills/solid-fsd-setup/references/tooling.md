@@ -128,6 +128,7 @@ overrides: [
   - export された宣言（`shared/ui` の部品の props など、公開 API）の直前の JSDoc。Storybook のドキュメントや、AI が部品を探すときの説明になるので、`shared/ui` の公開 API には JSDoc を書く
   - `SAFETY:` で始まる、安全性の説明（避けられない型アサーションなど）。`safetyMarkers` は anti-slop 由来のルールの `markers` と同じ値にする
 - TODO、JSX の中のコメント、内部のコードへの JSDoc は禁止。TODO は Issue にする。
+- knip の `@public` など、再 export に付ける指示は使わない。公開 API は knip の `entry` で示す（下の「knip」を参照）。`uinaf/no-comments` の `allow` を足して通さない。
 - `oxlint --fix`（`vp check --fix`）で、違反したコメントを自動で削除できる。セットアップ時に既存のコードへ一度実行し、消えた内容に必要な情報がないかを確認する。
 - 設定ファイル、`tools/`、`scripts/` は対象外。lint のルールを無効にした理由や、独自ルール・スクリプトの判定の説明は、そこにコメントで書く。
 - このプラグインは小さいプロジェクトのため、更新が止まった、または最新の Oxlint で動かなくなった場合は、anti-slop と同じようにプロジェクトの `tools/oxlint/` にコピーして使う。
@@ -162,6 +163,21 @@ overrides: [
 - 例外は **`src/app/routes/` の中だけ**にし、設定ファイル内で理由をコメントする（上の「最初から決めておく設定」）。TanStack Router のルートファイル（`__root.tsx`、`$id.tsx` など）があるため。
 - Oxlint の `unicorn/filename-case` は使わない（ディレクトリ名をチェックできず、上のルールと重複するため）。
 - 制約: lint は TS/TSX ファイルを起点に動くため、コード以外のファイル（画像、フォント、翻訳ファイル、Markdown）と、それしか入っていないディレクトリの名前はチェックされない。アセットを置くときは、手作業で kebab-case にそろえる。
+
+### knip
+- `knip.json` の `entry` に、最初から `src/shared/ui/index.ts` を入れる。Vite・Vitest・Storybook などの入口は、knip のプラグインが見つけるので書かない。
+
+```json
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "entry": ["src/shared/ui/index.ts"]
+}
+```
+
+- 理由: 手順では、ページを作る前に「最初にそろえる部品」（`references/design-system.md`）をそろえる。アプリでまだ使っていない部品は、そのままでは使われていない export として報告される。
+- `shared/ui` の公開 API は、この `entry` で示す。knip の `@public` などのタグは使わない（上の「コメントの制限」を参照）。
+- `includeEntryExports` は有効にしない。有効にすると、entry にした `src/shared/ui/index.ts` の export も報告されるため。
+- 欠点: `shared/ui` の部品がアプリで使われなくなっても、knip は報告しない。部品を使わなくなったら、その部品も消す。
 
 ### 自動生成物の除外
 自動生成物は、すべてのツール（lint、fmt、knip、steiger、カバレッジ）の対象から外す。
