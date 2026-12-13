@@ -1,0 +1,41 @@
+# コーディング方針
+
+## 型安全（Valibot）
+
+### 必須
+1. **外から来るデータは、必ず `unknown` として受け取り、Valibot で parse する。**
+   対象: API レスポンス、URL のパスパラメータと search params、localStorage / sessionStorage、フォーム入力、環境変数、postMessage、Cookie
+2. **ID と単位を持つ値は branded type にする。**
+   例: `UserId`、`Email`、`Price`。`v.brand()` で作り、作る方法はスキーマを通すことだけに限定する。
+3. **`entities` の公開型（`index.ts` から export する型）では、素の `string` / `number` / `bigint` を使わない。** branded type か、リテラル型の union を使う。
+
+### 強制の方法
+- `as` と `any` の禁止は lint で強制する（`references/tooling.md` を参照）。
+- 「必須3」は、最初は AGENTS.md のルールとレビューで守る。lint で強制するのは、必要になってからでよい（Oxlint の JS プラグインで独自ルールを作る）。
+- branded type の範囲を `pages` 内の UI 状態や表示用ラベルにまで広げない（コストに見合わないため）。
+
+## 環境変数（t3-env）
+- t3-env（`@t3-oss/env-core`）+ Valibot で `src/shared/config/env.ts` に定義し、起動時に検証する。
+- `import.meta.env` の直接参照を禁止する（`env.ts` の中だけ例外）。
+- `.env.example` を用意する。
+
+## 日付と時刻（Temporal）
+- **`Date` を使わず、Temporal API を使う。** `Date` は lint で禁止する（外部ライブラリとのやり取りに必要な境界だけ例外）。
+- Safari が Temporal に対応するまでは、`temporal-polyfill` を読み込む。ネイティブ実装があるときはそちらを使う形にする。Safari の対応状況を確認し、対応済みなら polyfill の要否を報告する。
+- 型の使い分け:
+  - `Temporal.Instant`: 特定の時点。API とのやり取りに使う
+  - `Temporal.ZonedDateTime`: タイムゾーン付きで表示・計算するとき
+  - `Temporal.PlainDate`: 時刻を持たない日付（期日、誕生日など）
+- **タイムゾーンは定数として `src/shared/config` に置く**（デフォルトは `Asia/Tokyo`。プロジェクトに合わせて変更する）。ブラウザのタイムゾーン（`Temporal.Now.timeZoneId()`）には頼らない。
+- API とは ISO 8601 文字列でやり取りし、Valibot のスキーマで Temporal の型に変換する。
+- 表示には、`Intl.DateTimeFormat`（`timeZone` を指定）と、i18n のロケールを組み合わせる。
+- 「現在時刻」は `Temporal.Now` を直接呼ばず、`shared/lib` に置いた時計関数を通して取得する。テストで時刻を固定できるようにするため。
+- テストはタイムゾーンを `UTC` にして実行し、システムのタイムゾーンに依存したコードを検出できるようにする。
+
+## i18n（Paraglide JS）
+- Paraglide JS を Vite プラグインとして使う。
+- 対応言語は `ja`（デフォルト）と `en` から始める（プロジェクトに合わせて変更する）。
+- 画面に出す文字列はすべてメッセージファイルに書き、コンポーネントに直接書かない。
+- 文章を文字列の連結で組み立てない。変数はメッセージのパラメータで渡す。
+- 日付・数値・通貨は `Intl` で整形する。
+- ロケールを Solid のシグナルで持ち、切り替えると画面が更新されるようにする。

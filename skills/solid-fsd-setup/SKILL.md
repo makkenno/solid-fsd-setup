@@ -1,0 +1,111 @@
+---
+name: solid-fsd-setup
+description: Solid.js 2.0 + Feature-Sliced Design 2.1 + Panda CSS のフロントエンドプロジェクトを、Vite+・Ultracite（Oxlint/Oxfmt）・steiger・Valibot・Temporal・Paraglide・Storybook/Vitest まで含めてセットアップする。新規 FE プロジェクトの立ち上げ、または既存プロジェクトをこの構成に寄せるときに使う。
+---
+
+# Solid 2.0 + FSD フロントエンド プロジェクトセットアップ
+
+Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に、型安全・デザインシステム・テストまで含めたフロントエンドの基盤を作るためのスキル。
+
+この構成は 2026年12月時点の情報に基づく。Solid 2.0 は正式版が出たばかりで、周辺ライブラリの対応状況は流動的なので、**必ず「手順1」の互換性確認から始めること。**
+
+## 参照ファイル
+
+作業中、必要になった時点で読むこと。
+
+| ファイル | 内容 |
+|---|---|
+| `references/tooling.md` | ツールチェーン、品質ツール、steiger・ls-lint・knip・Renovate の設定方針、CI |
+| `references/architecture.md` | FSD 2.1 の構成、Pages First の原則、import ルール、ルーティング |
+| `references/coding-policies.md` | 型安全（Valibot）、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
+| `references/design-system.md` | トークン、レシピ、部品、Panda の strict 設定と lint |
+| `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
+
+## 技術スタック
+
+| 領域 | 採用 |
+|---|---|
+| ランタイムの管理 | mise（Node.js は最新の LTS。2026年12月時点では 26） |
+| パッケージマネージャ | pnpm |
+| ツールチェーン | Vite+（`vp`） |
+| 言語 | TypeScript 6.x（strict を強化） |
+| フレームワーク | Solid.js 2.0（`solid-js@^2` / `@solidjs/web@^2`） |
+| ルーティング | TanStack Router（`@tanstack/solid-router`。RC の場合はバージョンを完全固定） |
+| スタイリング | Panda CSS（`strictTokens` / `strictPropertyValues`） |
+| UI ライブラリ | Solid 2.0 対応の headless ライブラリを調べて選ぶ（手順2） |
+| バリデーション | Valibot |
+| 環境変数 | t3-env（`@t3-oss/env-core`）+ Valibot |
+| 日付 | Temporal API + `temporal-polyfill` |
+| i18n | Paraglide JS |
+| Lint / Format | Ultracite（Oxlint + Oxfmt）+ `@pandacss/eslint-plugin`（Oxlint 用の入口） |
+| 構成チェック | steiger、ls-lint、knip |
+| テスト | Vitest（unit + Storybook のブラウザモード）、fast-check、Stryker |
+| API モック | MSW |
+| その他 | size-limit、Renovate、GitHub Actions |
+
+## 手順
+
+### 1. 互換性を確認する（最初に必ず実施）
+- 上の表の各ライブラリについて、最新版が Solid 2.0、Vite+、使用する Node のバージョンに対応しているかを、インストールする前に確認する。
+- **非対応のものがあった場合、勝手にダウングレードしたり、別のライブラリに置き換えたり、自前で実装したりしないこと。** 何が問題で、どんな選択肢があるかをユーザーに報告し、指示を待つ。
+- Solid 2.0 は 1.x と API が大きく違う。必ず Solid 2.0 の公式ドキュメントと移行ガイドに沿って書き、1.x の書き方（`createResource`、`<Suspense>`、`solid-js/web` からの import など）を使わない。
+
+### 2. UI ライブラリを選ぶ
+Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調べ、比較表と推奨案を報告する。**ユーザーの承認を得てからインストールする。**
+
+必須条件:
+- npm の最新版の peerDependencies で `solid-js@^2` に対応している（1.x 専用、アルファ版のみのものは除く）
+- WAI-ARIA とキーボード操作に対応している
+- headless／unstyled で、Panda CSS でスタイルを付けられる
+- Tailwind などほかの CSS ライブラリを前提にしていない
+
+比較項目: Solid 2.0 対応版のバージョンと公開日、主要部品（Dialog、Popover、Menu、Select、Combobox、Tabs、Toast、Tooltip、フォーム系、DatePicker）の有無、メンテナンス状況、スタイル用のフック（`data-*` 属性など）、既知の制約、Temporal との組み合わせやすさ。
+
+補足:
+- 2026年12月時点では、Park UI（Ark UI）は Solid 2.0 に非対応、Kobalte 2 は対応済み。現時点の状況を確認して報告に含める。
+- Park UI の Panda preset を、ほかの headless ライブラリと組み合わせて使えるかも検討する。
+
+### 3. 基盤をセットアップする
+`references/tooling.md` と `references/architecture.md` に従って、ツールチェーン、TypeScript、ディレクトリ構成、品質ツール、Git フック、CI を整える。
+
+### 4. 方針を実装に落とす
+`references/coding-policies.md` と `references/design-system.md` に従って、Valibot、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
+
+### 5. テスト環境を整える
+`references/testing.md` に従って、Vitest の projects、Storybook、MSW、fast-check、Stryker を用意する。
+
+### 6. AI エージェント向けのドキュメントを作る
+- `AGENTS.md` に次のことを簡潔に書く。
+  - 技術スタックと、Solid 2.0 の書き方の注意点
+  - FSD のルール、Pages First の原則、import のルール
+  - 型安全、日付、i18n の方針
+  - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
+  - テストの書き方と置き場所
+  - 作業後に `pnpm check` を実行すること
+- `CLAUDE.md` は `AGENTS.md` を参照するだけにし、内容を重複させない。
+- Ultracite や Vite+ がエージェント向けファイルを生成する場合は、それと矛盾しないようにまとめる。
+
+### 7. 完了を確認する
+`package.json` に次のスクリプトを用意する（Vite+ で動かせるものは `vp` 経由）。
+
+```
+pnpm dev / build / lint / format / typecheck
+pnpm test            # unit + storybook
+pnpm test:coverage
+pnpm test:mutation   # stryker（差分）
+pnpm knip / ls-lint / steiger / size / storybook
+pnpm check           # lint / format チェック / typecheck / test / knip / ls-lint / steiger
+```
+
+完了条件:
+1. `pnpm check` と `pnpm size` がエラーなしで通る。
+2. コミット時に Git フック（`vp staged`）が動く。
+3. サンプルとして次を作る。
+   - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、MSW のモック API、Temporal の日付表示を使う）
+   - その Page のテストと、play 関数つきのストーリーをコロケーションして置く
+   - PBT を使ったテストを1つ（branded type か日付のロジック）
+4. ライブラリの互換性の確認結果と、RC 版などで固定したバージョンの一覧を報告する。
+
+## この構成に含めないもの
+Playwright による E2E テスト、ビジュアルリグレッションテスト、エラー監視。
+（Vitest のブラウザモードで Playwright を使うのは問題ない）
