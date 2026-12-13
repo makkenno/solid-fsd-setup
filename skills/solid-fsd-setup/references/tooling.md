@@ -38,15 +38,19 @@
 1. **土台: `@cloudflare/oxlint-config/vite-plus`** を `lint.extends` に追加する。README に従い、`env` と `ignorePatterns` も preset から引き継ぐ。
    - 型安全、Promise の扱い、型だけの import のルールと、anti-slop 由来のルール（型アサーションの連鎖、`unknown` を返す関数、危険な辞書型など）が入っている。
    - Vite+ に同梱された Oxlint と type-aware の仕組みをそのまま使う。
-2. **React 向けのルールをすべて無効にする。** 土台の `@nkzw/oxlint-config` は React 向けのルール（`react`、`react-hooks`）を含むため。
+2. **Oxlint のカテゴリを追加する。** 土台だけでは有効なルールが約230個と少なめなので、バグや危ない書き方を広く捕まえるカテゴリを足す。
+   - エラーにする: `correctness`、`suspicious`、`perf`、`pedantic`
+   - 有効にしない: `style`（好みの問題が中心で、土台の「スタイルの議論はしない」方針と逆行するため）、`restriction`（互いに矛盾するルールを含むため。必要な縛りは「Oxlint で追加するルール」で個別に有効にする）
+   - 追加したカテゴリのルールのうち、この構成の方針と合わないもの、Solid で誤検知するもの、Oxfmt と衝突するものは、無効にする理由を設定ファイルにコメントで残す。
+3. **React 向けのルールをすべて無効にする。** 土台の `@nkzw/oxlint-config` は React 向けのルール（`react`、`react-hooks`）を含むため。
    - 無効にする方法（plugins の上書き、ルールの個別 off など）は、使っている Oxlint のバージョンで確認する。
    - 土台が要求する JS プラグインのパッケージ（`eslint-plugin-react-hooks` など）を、使わなくてもインストールする必要があるかを確認する。
    - **解決後の設定に `react/` と `react-hooks/` のルールが1つも残っていないことを確かめるスクリプトを用意し、CI で実行する。** 土台の更新で React のルールが増えても気づけるようにするため。
-3. **Solid 2.0 のルール:** `eslint-plugin-solid` を `jsPlugins` に追加し、Solid 2.0 用の設定（`eslint-plugin-solid/configs/v2`）を適用する。Solid 公式テンプレートと同じ構成にする。
-4. **アクセシビリティ:** Oxlint の `jsx-a11y` プラグインを有効にする（Solid の JSX で誤検知するルールがあれば個別に無効にする）。
-5. **デザインシステム:** `@pandacss/eslint-plugin/oxlint`（`references/design-system.md` を参照）。
-6. **コメントの AI slop:** `eslint-plugin-no-comment-slop` を `jsPlugins` に追加する。
-7. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
+4. **Solid 2.0 のルール:** `eslint-plugin-solid` を `jsPlugins` に追加し、Solid 2.0 用の設定（`eslint-plugin-solid/configs/v2`）を適用する。Solid 公式テンプレートと同じ構成にする。
+5. **アクセシビリティ:** Oxlint の `jsx-a11y` プラグインを有効にする（Solid の JSX で誤検知するルールがあれば個別に無効にする）。
+6. **デザインシステム:** `@pandacss/eslint-plugin/oxlint`（`references/design-system.md` を参照）。
+7. **コメントの AI slop:** `eslint-plugin-no-comment-slop` を `jsPlugins` に追加する。
+8. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
 
 土台のルールで、この構成の方針と衝突するもの、Solid で誤検知するものは、無効にする理由を設定ファイルにコメントで残す。
 

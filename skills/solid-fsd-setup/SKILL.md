@@ -38,7 +38,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | 環境変数 | t3-env（`@t3-oss/env-core`）+ Valibot |
 | 日付 | Temporal API + `temporal-polyfill` |
 | i18n | Paraglide JS |
-| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `eslint-plugin-no-comment-slop` |
+| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ カテゴリ（correctness / suspicious / perf / pedantic）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `eslint-plugin-no-comment-slop` |
 | Format | Oxfmt（Vite+ の `fmt`） |
 | 構成チェック | steiger、ls-lint、knip |
 | テスト | Vitest（unit + Storybook のブラウザモード）、fast-check、Stryker |
