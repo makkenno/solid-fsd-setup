@@ -100,7 +100,17 @@
 - Renovate にも同じ待機期間を設定する。patch と minor はまとめて PR にし、major は個別の PR にする。
 - RC 版で固定しているもの（TanStack Router など）は、正式版が出たら Renovate で通知されるようにする。
 
+## 似た JSX とスタイルの洗い出し
+- スキルの `scripts/find-similar-jsx.ts` を、プロジェクトの `scripts/find-similar-jsx.ts` にコピーする。依存として `oxc-parser` を devDependencies に追加する。
+- `package.json` に `"ui:duplicates": "node scripts/find-similar-jsx.ts"` を追加する。
+- このスクリプトは `pages` / `widgets` / `features` / `entities` の TSX を読み、次のものを報告する。
+  - 複数のファイルに出てくる、同じ構造の JSX のかたまり（`shared/ui` の部品の候補）
+  - 同じ、または値だけ違う、またはほぼ同じ Panda のスタイル（テキストのスタイル、レシピ、レシピの variant の候補）
+- オプション: `--json`（AI やツールに渡す用）、`--fail`（見つかったら終了コード 1）、`--min-nodes`、`--min-files`、`--min-keys`、`--similarity`、`--root`、`--layers`。
+- 部品を足すとき・ページを作り終えたときに実行し、報告された重複は `shared/ui` の部品やレシピに置き換える（`references/design-system.md` の「最初にそろえる部品」を参照）。
+
 ## CI（GitHub Actions）
 - PR と main への push で: `pnpm check`、カバレッジ計測、size-limit、Mutation Testing（差分）
 - 夜間の定期実行で: Mutation Testing（全体）
+- 週1回の定期実行で: `pnpm ui:duplicates --fail`。失敗しても main は止めず、結果をレポート（Issue やジョブの出力）として残す
 - Node と pnpm のバージョンは、mise の設定と `packageManager` から読み込み、ローカルと一致させる。

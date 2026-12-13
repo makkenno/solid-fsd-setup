@@ -20,12 +20,14 @@ UI ライブラリは固定せず、Solid 2.0 に対応した headless ライブ
 ```
 skills/solid-fsd-setup/
 ├── SKILL.md                     # 手順の本体
-└── references/
-    ├── tooling.md               # ツールチェーン、品質ツール、CI
-    ├── architecture.md          # FSD、Pages First、ルーティング
-    ├── coding-policies.md       # Valibot、t3-env、Temporal、Paraglide
-    ├── design-system.md         # トークン、レシピ、Panda の lint
-    └── testing.md               # Vitest、Storybook、PBT、Mutation Testing
+├── references/
+│   ├── tooling.md               # ツールチェーン、品質ツール、CI
+│   ├── architecture.md          # FSD、Pages First、ルーティング、データ取得の置き場所
+│   ├── coding-policies.md       # Valibot、データ取得、t3-env、Temporal、Paraglide
+│   ├── design-system.md         # トークン、レシピ、部品、モーション、独自 lint ルール
+│   └── testing.md               # Vitest、Storybook、PBT、Mutation Testing
+└── scripts/
+    └── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し
 ```
 
 ## インストール

@@ -20,6 +20,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
 | `references/design-system.md` | トークン、レシピ、部品、読み込み中の表示、モーション、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
 | `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
+| `scripts/find-similar-jsx.ts` | 似た JSX とスタイルを洗い出すスクリプト。プロジェクトの `scripts/` にコピーして使う（`references/tooling.md` を参照） |
 
 ## 技術スタック
 
@@ -83,6 +84,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
   - 技術スタックと、Solid 2.0 の書き方の注意点
   - FSD のルール、Pages First の原則（業務の処理だけに適用し、見た目の部品はデザインシステムが先）、import のルール
   - ページを作る前に `shared/ui` の部品の一覧を確認し、必要な見た目の部品がなければ、ページに書かずに `shared/ui` に部品とレシピを足すこと
+  - ページを作り終えたら `pnpm ui:duplicates` を実行し、報告された重複を `shared/ui` の部品やレシピに置き換えること
   - 型安全、データ取得、日付、i18n の方針
   - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
   - 読み込み中はスケルトン（読み込み後と同じ大きさ）にし、スピナーを使わないこと
