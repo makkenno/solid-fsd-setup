@@ -67,7 +67,9 @@ overrides:
 4. **Solid 2.0 のルール:** `eslint-plugin-solid` を `jsPlugins` に追加し、Solid 2.0 用の設定（`eslint-plugin-solid/configs/v2`）を適用する。Solid 公式テンプレートと同じ構成にする。
 5. **アクセシビリティ:** Oxlint の `jsx-a11y` プラグインを有効にする（Solid の JSX で誤検知するルールがあれば個別に無効にする）。
 6. **デザインシステム:** `@pandacss/eslint-plugin/oxlint`（`references/design-system.md` を参照）。
-7. **コメントの AI slop:** `eslint-plugin-no-comment-slop` を `jsPlugins` に追加する。
+7. **コメント:**
+   - `src/` には `@uinaf/oxlint-plugin-no-comments` の `uinaf/no-comments` を適用し、コメントを原則禁止する（下の「コメントの制限」を参照）。
+   - `src/` 以外（設定ファイル、`tools/`、`scripts/`）には `eslint-plugin-no-comment-slop` を適用し、AI っぽいコメントだけを検出する。
 8. **命名規則:** `eslint-plugin-check-file`（下の「命名規則」を参照）。
 9. **UI の独自ルール:** スキルの `templates/tools/oxlint/ui-rules/` をプロジェクトの `tools/oxlint/ui-rules/` にコピーして登録する（`references/design-system.md` の「独自の lint ルール」を参照）。
 10. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
@@ -115,7 +117,20 @@ overrides: [
 ```
 
 ### AI slop 対策
-- 上の土台（anti-slop 由来のルール）と `eslint-plugin-no-comment-slop` で、AI が書きがちな根拠の薄いコードとコメントを拒否する。
+- 上の土台（anti-slop 由来のルール）、`uinaf/no-comments`、`eslint-plugin-no-comment-slop` で、AI が書きがちな根拠の薄いコードとコメントを拒否する。
+
+### コメントの制限（`src/` のみ）
+意図は名前・型・テストで伝え、「なぜそうしたか」はコミットメッセージに書く。そのため `src/` ではコメントを原則禁止する。
+- `@uinaf/oxlint-plugin-no-comments` を devDependencies に追加し、`jsPlugins` に登録する。`overrides` で `src/**` にだけ `"uinaf/no-comments": "error"` を適用する。
+- 許可されるのは次のものだけ。
+  - ツールへの指示（`oxlint-disable`、`@ts-expect-error`、`@__PURE__`、`@vite-ignore` など）
+  - ライセンスの表記
+  - export された宣言（`shared/ui` の部品の props など、公開 API）の直前の JSDoc。Storybook のドキュメントや、AI が部品を探すときの説明になるので、`shared/ui` の公開 API には JSDoc を書く
+  - `SAFETY:` で始まる、安全性の説明（避けられない型アサーションなど）。`safetyMarkers` は anti-slop 由来のルールの `markers` と同じ値にする
+- TODO、JSX の中のコメント、内部のコードへの JSDoc は禁止。TODO は Issue にする。
+- `oxlint --fix`（`vp check --fix`）で、違反したコメントを自動で削除できる。セットアップ時に既存のコードへ一度実行し、消えた内容に必要な情報がないかを確認する。
+- 設定ファイル、`tools/`、`scripts/` は対象外。lint のルールを無効にした理由や、独自ルール・スクリプトの判定の説明は、そこにコメントで書く。
+- このプラグインは小さいプロジェクトのため、更新が止まった、または最新の Oxlint で動かなくなった場合は、anti-slop と同じようにプロジェクトの `tools/oxlint/` にコピーして使う。
 - 境界のモジュール（各スライスの `api` セグメント、Valibot のスキーマ、`src/shared/config/env.ts`）で、`unknown` の引数や `typeof` のチェックを禁止するルールが有効になっている場合は、そこだけ無効にする。「外から来るデータは `unknown` で受けて parse する」方針と衝突するため。
 - 使われていない無効化コメントを報告する設定（`reportUnusedDisableDirectives`）を有効にする。無効化コメントに理由を必須にするルールが Oxlint で使えれば、それも有効にする。
 - AGENTS.md に「lint エラーを無効化コメントや設定の変更で黙らせない。直せない場合は理由を報告する」と書く。

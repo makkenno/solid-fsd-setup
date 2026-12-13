@@ -42,7 +42,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | 日付 | Temporal API + `temporal-polyfill` |
 | i18n | Paraglide JS |
 | アイコン | unplugin-icons（`compiler: 'solid'`）+ Iconify の Tabler（`@iconify-json/tabler`） |
-| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ カテゴリ（correctness / suspicious / perf / pedantic）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `eslint-plugin-no-comment-slop` + `eslint-plugin-check-file` + UI の独自ルール（`tools/oxlint/ui-rules/`） |
+| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ カテゴリ（correctness / suspicious / perf / pedantic）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `@uinaf/oxlint-plugin-no-comments`（`src/` のみ）+ `eslint-plugin-no-comment-slop`（`src/` 以外）+ `eslint-plugin-check-file` + UI の独自ルール（`tools/oxlint/ui-rules/`） |
 | Format | Oxfmt（Vite+ の `fmt`） |
 | 構成チェック | steiger、knip、`eslint-plugin-check-file`（命名規則） |
 | テスト | Vitest（unit + Storybook のブラウザモード）、fast-check、Stryker |
@@ -98,6 +98,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
   - テストの書き方と置き場所
   - 作業後に `pnpm check` を実行すること
   - lint エラーを無効化コメントや設定の変更で黙らせないこと（直せない場合は理由を報告する）
+  - `src/` にはコメントを書かないこと（意図は名前・型・テストで伝え、理由はコミットメッセージに書く。例外は公開 API の JSDoc と `SAFETY:` の説明だけ）
 - `CLAUDE.md` は `AGENTS.md` を参照するだけにし、内容を重複させない。
 - Vite+ がエージェント向けファイルを生成する場合は、それと矛盾しないようにまとめる。
 
