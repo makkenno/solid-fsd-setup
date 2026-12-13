@@ -72,6 +72,8 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 
 ### 4. 方針を実装に落とす
 `references/coding-policies.md` と `references/design-system.md` に従って、Valibot、TanStack Query、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
+- **ページを作る前に、`references/design-system.md` の「最初にそろえる部品」（`Heading` / `Text`、`Link`、`Card`、`PageLayout`、`ErrorState`、`EmptyState`、`Skeleton`、操作部品）をすべて用意する。**
+- UI の独自 lint ルール（`no-visual-styles-outside-design-system` を含む）も、ページを作る前に用意し、テストを通しておく。
 
 ### 5. テスト環境を整える
 `references/testing.md` に従って、Vitest の projects、Storybook、MSW、fast-check、Stryker を用意する。
@@ -79,7 +81,8 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 ### 6. AI エージェント向けのドキュメントを作る
 - `AGENTS.md` に次のことを簡潔に書く。
   - 技術スタックと、Solid 2.0 の書き方の注意点
-  - FSD のルール、Pages First の原則、import のルール
+  - FSD のルール、Pages First の原則（業務の処理だけに適用し、見た目の部品はデザインシステムが先）、import のルール
+  - ページを作る前に `shared/ui` の部品の一覧を確認し、必要な見た目の部品がなければ、ページに書かずに `shared/ui` に部品とレシピを足すこと
   - 型安全、データ取得、日付、i18n の方針
   - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
   - 読み込み中はスケルトン（読み込み後と同じ大きさ）にし、スピナーを使わないこと
@@ -106,7 +109,7 @@ pnpm check           # lint（命名規則を含む） / format チェック / t
 1. `pnpm check` と `pnpm size` がエラーなしで通る。
 2. コミット時に Git フック（`vp staged`）が動く。
 3. サンプルとして次を作る。
-   - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、TanStack Query と MSW のモック API、Temporal の日付表示、読み込み中のスケルトンを使う）
+   - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、TanStack Query と MSW のモック API、Temporal の日付表示、読み込み中のスケルトンを使う）。見た目はすべて `shared/ui` の部品で作り、ページの `css()` には配置と余白しか書かない
    - その Page のテストと、play 関数つきのストーリーをコロケーションして置く
    - PBT を使ったテストを1つ（branded type か日付のロジック）
 4. ライブラリの互換性の確認結果と、RC 版などで固定したバージョンの一覧を報告する。

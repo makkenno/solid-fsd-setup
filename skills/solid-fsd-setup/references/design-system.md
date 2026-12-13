@@ -12,8 +12,25 @@
 - **部品**: headless ライブラリとレシピを組み合わせたラッパーを `shared/ui/<component-name>/` に置く。
   - ページ側には、レシピのバリエーションの props だけを公開する。見た目を上書きするための `class` や `css` の props は、基本的に公開しない。
   - UI は選んだライブラリのコンポーネントを優先して使う。ライブラリにないものだけ自前で作り、そのときは理由をコメントに書く。
-- **レイアウト**: ページ側で書いてよいスタイルは、Panda のパターン（`stack`、`grid`、`flex` など）と、セマンティックトークンを使った配置・余白の指定だけにする。
+- **レイアウト**: ページ側で書いてよいスタイルは、Panda のパターン（`stack`、`grid`、`flex` など）と、セマンティックトークンを使った配置・余白の指定だけにする（独自ルール `no-visual-styles-outside-design-system` で強制）。
 - インライン style や別の CSS ファイルは使わない。
+
+## 最初にそろえる部品
+見た目は「デザインシステムが先」。ページを作り始める前に、少なくとも次の部品とレシピを `shared/ui` と preset に用意する。業務の処理と違い、「重複したら切り出す」を待たない（待つと、各ページが `css()` で同じ見た目を書き始め、デザインシステムが使われなくなる）。
+
+| 部品 | 内容 |
+|---|---|
+| `Heading` / `Text` | 見出し・本文・補足の文字。Panda の `textStyles` で文字の大きさ・太さ・行の高さをトークン化し、色は `tone`（`default`、`muted`、`danger` など）で選ぶ |
+| `Link` | リンクの見た目（TanStack Router の `Link` を包む） |
+| `Card` | 背景・枠線・角丸・余白をまとめた入れ物 |
+| `PageLayout` | ページの外枠（中央寄せ、最大幅、余白）と見出しの位置 |
+| `ErrorState` | エラーの文言と「再試行」ボタン。`<Errored>` の fallback で使う |
+| `EmptyState` | 0 件のときの表示 |
+| `Skeleton` | 読み込み中の表示（下の「読み込み中の表示」を参照） |
+| `Button`、`TextField` などの操作部品 | 選んだ headless ライブラリを包んだもの |
+
+- 新しい見た目が必要になったら、ページに書かずに、ここに部品とレシピを足す。足した部品はストーリーを用意する。
+- `shared/ui/index.ts` の公開一覧を見れば、使える部品が分かるようにしておく。
 
 ## 読み込み中の表示
 - 読み込み中の表示は**スケルトン**にする。スピナーや「読み込み中…」の文字は使わない。
@@ -105,6 +122,7 @@
 | `no-conditional-overlay` | ダイアログ、シート、ドロワー、ポップオーバーの部品（対象はオプションで指定）を、`<Show>` や `&&`・三項演算子で条件付きで描画しない。`open` で開閉する |
 | `prefer-focus-visible` | Panda のスタイルで `_focus` や `&:focus` を使わない。`_focusVisible` を使う（`_focusWithin` は可） |
 | `no-hover-interaction` | `onMouseEnter`、`onMouseOver`、`onPointerEnter` のハンドラーを使わない。ホバーは見た目の強調（Panda の `_hover`）だけに使う。`shared/ui` の中で必要な場合だけ、理由をコメントに書いて許可する |
+| `no-visual-styles-outside-design-system` | `pages`、`widgets`、`features`、`entities` の Panda のスタイル（`css()`、パターンの引数、`styled` の props など）では、配置と余白のプロパティだけを許可する。許可するもの: `display`、`position`、`inset` 系、`gap` 系、`padding` 系、`margin` 系、幅・高さとその最小・最大、`flex` 系、`grid` 系、`align` 系、`justify` 系、`order`、`overflow` 系。それ以外（色、背景、枠線、角丸、影、文字の大きさ・太さ・行の高さ、`textStyle`、`opacity`、`transition` など）はエラーにし、`shared/ui` の部品を使うよう案内する。許可リストはオプションで変えられるようにする |
 
 - 時間、イージング、ぼかし、文字間隔、画面の高さなどの「値」の制限は、lint ではなくトークンの定義で行う（`strictTokens` により、トークン以外の値はエラーになる）。
 
