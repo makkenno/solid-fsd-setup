@@ -8,7 +8,7 @@
 2. デザイン原則を書く
 3. 土台（文字・余白・色・角丸・影）を選ぶ: **`assets/design-picker.html` を使う**
 4. 選んだ結果を Panda の preset に反映する
-5. 「最初にそろえる部品」を作る（`references/design-system.md`）
+5. 「最初にそろえる部品」を、Park UI のレシピを写して作る（`references/design-system.md`）
 6. 育て方を決める
 
 既存の UI がない新規プロジェクトでは、1 を飛ばして 2 から始める。
@@ -208,7 +208,7 @@ window.designPickerSample = {
 - ユーザーが各ステップで選び、最後のページの「まとめてコピー」で 1 回だけコピーして、AI に貼り付ける。
 - 貼り付けられる内容には、次の 3 つのファイルが、パスと中身の組で入っている。AI はこの内容のとおりにファイルを作り（すでにあれば置き換え）、preset を `panda.config.ts` の `presets` に追加する。値は変えない。パスがプロジェクトの構成と合わない場合だけ合わせる。
   - `docs/design-choices.json`: 選んだ結果。あとで見直すときに、ツールの「以前の結果を読み込む」に貼り付ける
-  - `src/shared/design-system/preset.ts`: Panda CSS の preset
+  - `src/shared/design-system/preset.ts`: Panda CSS の preset（`designPreset`）
   - `docs/design-principles.md`: デザイン原則の下書き
 - 各ステップには、デジタル庁デザインシステムの値を基準にした「おすすめ」が付いている。迷ったらおすすめでよい。
 - 選択肢はすべて、最終的に Panda のトークンになる値だけで作られている（後から 1 つ上・1 つ下の値を試せるように）。
@@ -227,10 +227,31 @@ window.designPickerSample = {
 - 文字と背景の組み合わせは、WCAG 2.2 のコントラスト比（本文 4.5 以上）を満たすものだけをセマンティックトークンにする。ツールはコントラスト比も表示する。
 
 ## 4. preset に反映する
-- ツールが書き出した preset（`src/shared/design-system/preset.ts`）を、そのまま使う。`references/design-system.md` の構成に合わせて、レシピやグローバルスタイルを同じ preset に足していく。
+- ツールが書き出した preset（`src/shared/design-system/preset.ts`）を、そのまま使う。値は変えない。
+- 部品のレシピは、この preset には足さない。Park UI から写したレシピは、スキルの `templates/src/shared/design-system/park-ui/` をコピーした `parkUiPreset` に足す（`references/design-system.md` の「部品の見た目は Park UI のレシピから作る」）。ツールを開き直して preset を書き出し直しても、レシピが消えないようにするため。
+- `panda.config.ts` の `presets` は、`["@pandacss/preset-base", designPreset, parkUiPreset]` の順にする。`@pandacss/preset-panda` は入れない（Panda の既定の色・影・時間・イージングが入り、土台やモーションの決まりとぶつかるため）。
 - プリミティブトークン（色の段階、文字サイズのスケール、余白、角丸）と、セマンティックトークン（`bg.surface`、`fg.default`、`fg.muted`、`accent.default`、`border.default` など）の両方を作る。
 - 見出し・本文・補足の文字は `textStyles` にする。
 - 選んだ値と理由を `docs/design-principles.md` の末尾に記録する（後で「なぜこの値か」が分かるように）。
+
+### Park UI のレシピとのつながり
+Park UI のレシピは、`fg.muted`、`colorPalette.solid.bg`、`radii.l1`〜`l3`、`spacing.2.5`、`sizes.10`、`textStyle: "sm"` のような名前を参照する。ツールの書き出しは、これらを次のようにまかなう。
+
+| Park UI が参照するもの | ツールの書き出し | つなぎ方 |
+|---|---|---|
+| 余白と大きさの数の目盛り（`0`〜`96`、`0.5` 刻みの `0.5`〜`5.5`）、`sizes` の `xs`〜`8xl`・`prose`・`full`・`min`・`max`・`fit` | `tokens.spacing`、`tokens.sizes`（preset-panda と同じ値） | そのまま使う |
+| ブレークポイント（`sm`〜`2xl`） | `theme.breakpoints`（preset-panda と同じ値） | そのまま使う |
+| 文字の太さ（`normal`、`medium`、`semibold`、`bold`） | `tokens.fontWeights`（preset-panda と同じ値） | そのまま使う |
+| 時間とイージング | `durations`（`instant`、`fast`、`exit`、`base`、`modal`、`large`）、`easings`（`outQuint` など） | Park UI の時間とイージングは使わず、レシピを書き換えてこのトークンを使う |
+| `fg.default`、`fg.muted` | 同じ名前のセマンティックトークン | そのまま使う |
+| `fg.subtle`、`canvas`、`border`、`gray.*`、`black.a7` | `fg.muted`、`bg.canvas`、`bg.surface`、`bg.muted`、`bg.backdrop`、`border.default`、`border.strong` | `park-ui/tokens.ts` の別名 |
+| `colorPalette` の段階（`solid`、`subtle`、`surface`、`outline`、`plain`） | `accent.default`、`accent.hover`、`accent.fg`、`accent.subtle`、`accent.subtleHover`、`accent.subtleFg`、`accent.text` | `park-ui/tokens.ts` の別名（`accent` と `gray` の2つの段階） |
+| `radii.l1`、`l2`、`l3` | `radii.sm`、`radii.md`、`radii.lg` | `park-ui/tokens.ts` の別名 |
+| `shadows.xs`〜`xl` | `shadows.card`（と `borders.card`） | `park-ui/tokens.ts` の別名。浮かぶ部品の中身には `border: "card"` を足す |
+| `textStyles` の `xs`〜`3xl`、`label` | `fontSizes`（`sm`〜`3xl`）と `lineHeights`（`body`、`heading`、`caption`） | `park-ui/text-styles.ts` |
+
+- 足りない目盛りがあったら、値を AI が決めない。preset-panda の目盛りなら、その値をツールの書き出し（`assets/design-picker.html` の `SCALE_STEPS`、`SIZE_NAMES`、`BREAKPOINTS`）か `park-ui/tokens.ts` に足す。色や影のように人が選ぶ値なら、ツールに選ぶ項目を足してから使う。
+- ツールの書き出しにない色（`danger` など、エラーや削除を示す色）は、まだつないでいない。必要になったら、ユーザーに色を決めてもらう。
 
 ## 5. 部品を作る
 `references/design-system.md` の「最初にそろえる部品」から作る。棚卸しがある場合は、よく使われているものから。

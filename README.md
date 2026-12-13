@@ -13,7 +13,7 @@ Solid.js 2.0 + Feature-Sliced Design 2.1 + Panda CSS のフロントエンドプ
 - **日付 / i18n**: Temporal API、Paraglide JS
 - **テスト**: Vitest、Storybook（play 関数を Vitest で実行）、MSW、fast-check（PBT）、Stryker（Mutation Testing）
 
-UI ライブラリは固定せず、Solid 2.0 に対応した headless ライブラリをエージェントに調べさせ、承認を得てから導入する手順になっています。
+UI ライブラリは固定せず、Solid 2.0 に対応した headless ライブラリをエージェントに調べさせ、承認を得てから導入する手順になっています。部品の見た目は、[Park UI](https://github.com/chakra-ui/park-ui) の Panda のレシピを写し、選んだライブラリ（2026年12月時点では Kobalte）の部品に付け替えて作ります。
 
 ## 構成
 
@@ -38,6 +38,7 @@ skills/solid-fsd-setup/
     ├── src/shared/lib/motion/   # 状態の変化に動きを付ける処理（FLIP、高さ、数）と、そのテスト
     ├── src/shared/ui/motion/    # FLIP で追う要素の入れ物（Motion）
     ├── src/shared/ui/auto-height/ # 高さをなめらかに変える入れ物（AutoHeight）
+    ├── src/shared/design-system/park-ui/ # Park UI のレシピを Kobalte に付け替える preset と、Dialog・Menu のレシピ
     └── tools/oxlint/ui-rules/   # UI の独自 lint ルール（実装とテスト）
 ```
 
@@ -76,6 +77,14 @@ cp -r solid-fsd-setup/skills/solid-fsd-setup ~/.claude/skills/
 スキルに対応していないエージェントでも、`SKILL.md` と `references/` をそのまま指示として渡せば使えます。
 
 ## 変更点
+
+### 2026-12-13: 部品の見た目を Park UI のレシピから作る
+- `shared/ui` の部品の見た目は、Park UI（MIT）の Panda のレシピを写し、Kobalte の部品に付け替えて作ることにしました。部品ごとにエージェントがその場で見た目を考えません。
+- `references/design-system.md` に「部品の見た目は Park UI のレシピから作る」を足しました。手順、Ark UI と Kobalte の対応表（Dialog、AlertDialog、DropdownMenu、Popover、Tooltip、Select、Tabs、TextField、Checkbox、Switch）、足す条件、トークン名の当てはめ、動きの置き換え、`docs/park-ui-mapping.md` の書き方、ライセンスの扱いを書いています。
+- 色・書体・角丸・影は design-picker で選んだ土台を使い、Park UI からは部品の形（スロット、大きさ、余白、種類、状態の見せ方）だけを写します。動きは、keyframes ではなく transition にし、スキルの時間とイージングのトークンを使います。
+- `templates/src/shared/design-system/park-ui/` に、Park UI のレシピを Kobalte に付け替えるための preset（条件、Kobalte の CSS 変数、トークン名の当てはめ、`textStyles`）と、Dialog・Menu のレシピ、Park UI のライセンスを入れました。
+- design-picker の書き出しに、preset-panda の余白・大きさ・ブレークポイント・文字の太さの目盛り、幕の色（`bg.backdrop`）、`accent.subtleHover`、`fast` の時間を足しました。イージングの名前を `outQuint` などにそろえ、書き出した preset のコメントを JSDoc にしました（`src/` のコメントの制限に通すため）。
+- `SKILL.md` の手順 2（UI ライブラリを選ぶ）、手順 4、手順 6（AGENTS.md）、手順 7（完了の確認）を、この作り方に合わせました。
 
 ### 2026-12-13: 状態の変化に最初から動きを付ける
 - `references/design-system.md` の「モーション」に「動きを付ける場所」の表を足しました。オーバーレイの開閉、項目の追加・削除・並べ替え、ドラッグ、高さが変わる所、空の表示との入れ替わり、数の変化、言語の切り替えなどについて、付ける動き、時間のトークン、動きを減らす設定のときの動きを決めています。

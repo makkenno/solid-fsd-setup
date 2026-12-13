@@ -11,6 +11,8 @@
   - セマンティック: `bg.surface`、`fg.default`、`fg.muted`、`border.default`、`accent.default`、`danger.default` など役割の名前。プリミティブを参照する
   - ライトモードとダークモードは、セマンティックトークンの条件で切り替えられるようにしておく（最初はライトだけでよい）
 - **レシピ**: 部品の見た目のバリエーション（`variant`、`size` など）は、Panda 設定の recipe / slot recipe として定義する。部品のファイルの中で `cva` / `sva` を書かない。
+  - 部品の形（スロット、大きさ、余白、種類、状態の見せ方）は、Park UI のレシピを写して作る。部品ごとに AI がその場で見た目を考えない（下の「部品の見た目は Park UI のレシピから作る」を参照）。
+  - 色・書体・角丸・影などの値は、手順 0 の design-picker で選んだ土台のトークンを使う。Park UI の既定のテーマの値は持ち込まない。
 - **部品**: headless ライブラリとレシピを組み合わせたラッパーを `shared/ui/<component-name>/` に置く。
   - ページ側には、レシピのバリエーションの props だけを公開する。見た目を上書きするための `class` や `css` の props は、基本的に公開しない。
   - UI は選んだライブラリのコンポーネントを優先して使う。ライブラリにないものだけ自前で作り、そのときは理由をコメントに書く。
@@ -32,9 +34,223 @@
 | `Icon` | アイコンの表示。サイズは variant で選ぶ（下の「アイコン」を参照） |
 | `Motion` / `AutoHeight` | 状態の変化に動きを付ける入れ物。位置の変化（FLIP）と高さの変化を追う。スキルの `templates/` のひな形をコピーする（下の「モーション」の「動きを付ける道具」を参照） |
 | `Button`、`TextField` などの操作部品 | 選んだ headless ライブラリを包んだもの |
+| `Dialog` / `ConfirmDialog`、`Menu`（使う画面があるとき） | Kobalte の `Dialog`・`AlertDialog`・`DropdownMenu` を包んだもの。レシピはスキルの `templates/src/shared/design-system/park-ui/` のひな形をコピーする |
 
+- Park UI に同じ部品のレシピがあるもの（`Heading`・`Text`、`Link`、`Card`、`Skeleton`、`Icon`、`Button`、`TextField`、`Dialog`、`Menu` など）は、下の「部品の見た目は Park UI のレシピから作る」の手順で作る。Park UI にない部品（`PageLayout`、`ErrorState`、`EmptyState` など）は、Park UI のレシピを組み合わせて作り、使ったレシピを `docs/park-ui-mapping.md` に書く。
 - 新しい見た目が必要になったら、ページに書かずに、ここに部品とレシピを足す。足した部品はストーリーを用意する。
 - `shared/ui/index.ts` の公開一覧を見れば、使える部品が分かるようにしておく。
+
+## 部品の見た目は Park UI のレシピから作る
+`shared/ui` の部品の見た目は、Park UI（https://github.com/chakra-ui/park-ui 、MIT）の Panda のレシピ（`packages/preset/src/recipes/`）を写し、Kobalte の部品に付け替えて作る。部品ごとに AI がその場で見た目を考えると、部品ごとに大きさや余白の決め方がばらつくためである。Park UI は Ark UI 向けのレシピなので、Ark UI と Kobalte の違い（部品の名前、状態を示す属性、CSS 変数）を埋めてから使う。
+
+分担は次のとおりにする。
+
+| 何を | どこから |
+|---|---|
+| 部品の形（スロット、大きさ、余白、種類、状態の見せ方） | Park UI のレシピ |
+| 色・書体・文字の大きさ・角丸・影 | 手順 0 の design-picker で選んだ土台（`src/shared/design-system/preset.ts`） |
+| 余白と大きさの数の目盛り、ブレークポイント | Panda の `@pandacss/preset-panda` の値（design-picker の書き出しに入っている） |
+| 動き（時間、イージング、出る・消える） | このファイルの「モーション」 |
+
+Park UI の既定のテーマ（色の段階、影、時間、イージング、keyframes）は持ち込まない。Park UI のレシピが参照するトークンの名前は、下の「トークン名の当てはめ」で土台のトークンにつなぐ。
+
+### 用意するもの
+スキルの `templates/src/shared/design-system/park-ui/` を、プロジェクトの `src/shared/design-system/park-ui/` にそのままコピーする。中身は次のとおりである。
+
+| ファイル | 内容 |
+|---|---|
+| `preset.ts` | `parkUiPreset`。下のファイルをまとめた Panda の preset。`panda.config.ts` の `presets` で、design-picker の preset の後ろに置く |
+| `conditions.ts` | Park UI の条件に、Kobalte の属性（`data-expanded`、`data-indeterminate`、`data-pressed`）を足したもの |
+| `kobalte-vars.ts` | Ark UI が付ける CSS 変数を、Kobalte の変数から作り直すスタイル |
+| `tokens.ts` | Park UI のトークン名を、土台のトークンに向けた別名。値は持たない。重なりの順番（`zIndex`）だけは Park UI の値を使う（見た目ではなく、どの層が上に来るかを決める値のため） |
+| `text-styles.ts` | Park UI の `textStyles`（`xs`〜`3xl`、`label`）を、土台の文字の大きさと行の高さに当てはめたもの。`layerStyles` の `disabled` |
+| `global-css.ts` | 枠線・プレースホルダー・選択・フォーカスの輪の色を、土台のトークンから決める変数 |
+| `motion.ts` | Park UI の開閉の keyframes を transition に置き換える `openCloseFrom()` |
+| `recipes/dialog.ts`、`recipes/menu.ts` | Kobalte の `Dialog`・`AlertDialog`・`DropdownMenu` に付け替えた、Park UI の `dialog` と `menu` のレシピ |
+| `park-ui.LICENSE` | Park UI の MIT ライセンスの全文 |
+
+```ts
+// panda.config.ts（抜粋）
+import { parkUiPreset } from "./src/shared/design-system/park-ui/preset.ts";
+import { designPreset } from "./src/shared/design-system/preset.ts";
+
+export default defineConfig({
+  presets: ["@pandacss/preset-base", designPreset, parkUiPreset],
+  // strictTokens、strictPropertyValues などはそのまま
+});
+```
+
+- `@pandacss/preset-panda` は `presets` に入れない。入れると、Panda の既定の色・影・時間・イージングが入り、土台の値やモーションの決まりとぶつかるため。Park UI が前提にする数の目盛りは、design-picker の書き出しに入っている。
+- design-picker を開き直して preset を書き出し直しても、`park-ui/` は消えない。レシピは `park-ui/` 側に足していく。
+- 部品のラッパー（`shared/ui/dialog/` など）は、ひな形にしていない。下の手順で作る。
+- ひな形の `dialog` と `menu` は、Park UI のコミット `102769cc91a9d36753dbc5893c74b7954b495efe` から写し、次の所を書き換えてある。コピーしたら、この内容を `docs/park-ui-mapping.md` に写す。
+  - 両方: `@ark-ui/react/anatomy` の読み込みを、同じスロット名の文字列の配列にした。書き出す名前を `dialogRecipe`・`menuRecipe` にした。`_open`・`_closed` の keyframes を transition にし、閉じる途中の要素に `pointerEvents: "none"` を足した。`content` に `border: "card"` を足した。
+  - `dialog`: 幕は開く `base`・閉じる `exit` のフェードにした。`motionPreset` の5つの keyframes を、同じ移動量の `openCloseFrom()` にし、既定を `scale` から `slide-in-top` にした（「動きを付ける場所」の表の「少し上から下りる」に合わせるため）。`body` の `alignItems` を `flex-start` から `stretch` にした（フォームの入力欄が中身の幅に縮まないようにするため）。幕に `kobalteVars.dialogBackdrop` を広げた。
+  - `menu`: `slide-fade-in` の移動をやめ、現れるときは `instant`、消えるときは `exit` のフェードだけにした。`content` に `kobalteVars.popperContent` を広げた。
+
+### 手順
+部品を1つ足すたびに、次の順に進める。
+
+1. **レシピを写す。** Park UI の main の `packages/preset/src/recipes/<部品>.ts` を、`src/shared/design-system/park-ui/recipes/` にコピーする。写した時点のコミットの SHA を控える。
+   - Park UI の `components/solid/src/components/ui/<部品>.tsx` も読み、どのスロットを Ark UI のどの部品に当てているかを確かめる。
+   - レシピが `@ark-ui/react/anatomy` を読み込んでいる場合は、同じスロット名を文字列の配列で並べて置き換える（`slots: ["backdrop", "positioner", ...]`）。スロット名は `@zag-js/<部品>` の anatomy と同じにする。
+2. **スロットを Kobalte の部品に当てはめる。** 下の「Ark UI と Kobalte の対応」の表で、スロットごとに Kobalte の部品を決める。Kobalte に同じ部品がないスロット（Dialog の `positioner` など）は `div` で代えるか、使わない。
+3. **開閉などの条件を足す。** `parkUiConditions` が入っていれば、`_open`、`_checked`、`_on` は Kobalte の属性にも当たる。表の「状態の属性」の列で、ほかに足りない条件がないかを確かめる。
+4. **トークン名を土台に当てはめる。** レシピが参照するトークンが、下の「トークン名の当てはめ」にあるかを確かめる。ない名前は `tokens.ts` に別名を足す。値は書かず、土台のトークン（`{colors.bg.muted}` など）か、preset-panda の目盛りを指す。土台にない色（`danger` など）が必要なら、AI が値を決めずにユーザーに聞き、design-picker で決めてもらう。
+5. **動きをスキルのトークンに置き換える。** 下の「動きの置き換え」に従い、keyframes（`animationName`、`animationStyle`）と Park UI の時間・イージングを、transition と `durations`・`easings` のトークンに書き換える。
+6. **Ark UI の CSS 変数をつなぐ。** レシピが `var(--available-height)` などを読んでいたら、`kobalteVars` を広げる（表の「CSS 変数」の列）。
+7. **部品を `shared/ui` に作る。** Kobalte の部品に、スロットのクラスを渡す。ページ側に出す props は、レシピの variant だけにする。
+8. **見比べる。** Park UI のデモ（公式サイトの部品のページ）と Storybook の部品を、同じ variant と size で並べて見比べる。形（大きさ、余白、並び、状態ごとの見せ方）が合っていること、色と角丸が土台のものになっていることを確かめる。開閉のある部品は、`pnpm motion:record` で録画して動きも確かめる。
+9. **記録する。** 下の「`docs/park-ui-mapping.md`」に、写した元、スロットの対応、書き換えた所を書く。
+
+### レシピ本体はなるべく書き換えない
+- 書き換えるのは、Ark UI の anatomy の読み込み、keyframes の動き、Ark UI の CSS 変数、土台のトークンとぶつかる所だけにする。大きさ・余白・並びの値は変えない。
+- トークンの名前が合わないときは、レシピを書き換えずに `tokens.ts` に別名を足す。
+- 書き出す名前は `<部品>Recipe`（`dialogRecipe` など）にし、`preset.ts` の `slotRecipes`（または `recipes`）に足す。
+- `staticCss: ["*"]` は付けない。使わない variant の CSS まですべて出て、CSS が大きくなるため。
+- 書き換えた所は、すべて `docs/park-ui-mapping.md` に書く。Park UI を新しいコミットに上げるときに、差分を見比べられるようにするため。
+
+### Ark UI と Kobalte の対応
+Kobalte 2.1.0 と、Park UI のコミット 102769c が使う `@zag-js/*` 1.49.2 の、配布物の中身で確かめた。Kobalte のバージョンを上げたら、属性と CSS 変数が変わっていないかを確かめる。
+
+共通の違い:
+
+| 何を | Ark UI | Kobalte | 対応 |
+|---|---|---|---|
+| 開いている | `data-state="open"` | `data-expanded` | `parkUiConditions` の `open` に足してある。Kobalte は開いた部品のトリガーにも `data-expanded` を付ける |
+| 閉じている、閉じる途中 | `data-state="closed"` | `data-closed` | Panda の既定の `closed` に入っている |
+| チェックされている | `data-state="checked"` | `data-checked` | Panda の既定の `checked` に入っている |
+| どちらでもない（チェックボックス） | `data-state="indeterminate"` | `data-indeterminate` | `parkUiConditions` の `checked` に足してある。Panda の `_indeterminate` にも当たる |
+| 押されている（トグル） | `data-state="on"` | `data-pressed` | `parkUiConditions` の `on` に足してある |
+| 選ばれている（タブ、選択肢） | `data-selected`、選択肢は `data-state="checked"` | `data-selected` | Panda の既定の `selected` に当たる。Select の選択肢は `_checked` ではなく `_selected` に書き換える |
+| 強調されている（キーボードで移った項目） | `data-highlighted` | `data-highlighted` | 同じ |
+| 使えない、不正な値、読み取り専用 | `data-disabled`、`data-invalid`、`data-readonly` | `data-disabled`、`data-invalid`、`data-readonly` | 同じ。Panda の既定の `_readOnly` は `data-readonly` に当たらないので、入力欄は `:read-only` で当たる |
+| キーボードのフォーカス | 部品に `data-focus-visible` | 付けない。隠した `input` に `:focus-visible` が付く | チェックボックスとスイッチは、下の個別の注意を参照 |
+| 重なりの順番 | 部品に `--z-index`、`--layer-index` | 付けない | `zIndex` のトークンを直接使う。`--layer-index` は既定の 0 のままでよい |
+| ポップアップの位置 | positioner に `--available-height`、`--available-width`、`--reference-width`、`--transform-origin` | positioner に `--kb-popper-content-available-height`、`--kb-popper-content-available-width`、`--kb-popper-anchor-width`、`--kb-popper-content-transform-origin` | 中身のスロットで `kobalteVars.popperContent` を広げる |
+| positioner | クラスを渡せる | DropdownMenu などの positioner にはクラスを渡せない。Dialog には positioner がない | Park UI の positioner のスタイルは、中身のスロットに移すか、`div` で代える |
+| 矢印 | `arrow` と `arrowTip` に `--arrow-size`、`--arrow-background` | `Arrow`（SVG。中身の背景色を自分で読む） | `arrow`・`arrowTip` のスロットは使わない |
+
+部品ごとの対応:
+
+| Park UI のレシピ | Kobalte の部品 | スロットと部品 | 個別の注意 |
+|---|---|---|---|
+| `dialog` | `Dialog` | `backdrop` → `Overlay`、`positioner` → `div`、`content` → `Content`、`title` → `Title`、`description` → `Description`、`closeTrigger` → `CloseButton`、`trigger` → `Trigger`、`header`・`body`・`footer` → `div` | ひな形あり。`closeTrigger` は位置だけを決めるので、見た目はボタンのレシピを重ねる |
+| `dialog` | `AlertDialog` | `Dialog` と同じ。`description` で問いかけを伝える | ひな形の `dialogRecipe` を使う |
+| `menu` | `DropdownMenu` | `content` → `Content`、`item` → `Item`、`itemText` → `ItemLabel`、`itemIndicator` → `ItemIndicator`、`itemGroup` → `Group`、`itemGroupLabel` → `GroupLabel`、`separator` → `Separator`、`indicator` → `Icon`、`trigger` → `Trigger`、`positioner` → 当てられない | ひな形あり。チェックの付く項目は `CheckboxItem`・`RadioItem` に `item` を当てる |
+| `popover` | `Popover` | `content` → `Content`、`title` → `Title`、`description` → `Description`、`closeTrigger` → `CloseButton`、`trigger` → `Trigger`、`anchor` → `Anchor`、`header`・`body`・`footer` → `div`、`positioner` → 当てられない | `content` で `kobalteVars.popperContent` を広げる（`--available-height`、`--transform-origin` を読むため） |
+| `tooltip` | `Tooltip` | `content` → `Content`、`trigger` → `Trigger`、`arrow`・`arrowTip` → 使わない（矢印は `Arrow`） | `content` で `kobalteVars.popperContent` を広げる。ホバーとフォーカスで出す処理は Kobalte が持つので、部品に `onMouseEnter` などを書かない |
+| `select` | `Select` | `trigger` → `Trigger`、`valueText` → `Value`、`indicator` → `Icon`、`content` → `Content` と `Listbox`、`item` → `Item`、`itemText` → `ItemLabel`、`itemIndicator` → `ItemIndicator`、`itemGroup` → `Section`、`label` → `Label`、`control`・`indicatorGroup` → `div`、`positioner` → 当てられない | Kobalte は項目を `Listbox` の中に並べる。`content` の枠と背景は `Content` に、項目の並び（`display`、`flexDirection`、`gap`、`p`、`maxH`、`overflowY`）は `listbox` のスロットを足して `Listbox` に移す。選ばれた項目は `_selected` |
+| `tabs` | `Tabs` | `root` → `Root`、`list` → `List`、`trigger` → `Trigger`、`content` → `Content`、`indicator` → `Indicator` | Kobalte は `Indicator` の `width`・`height`・`transform` を style で直接付ける。`width: var(--width)`・`height: var(--height)` を消し、`position: absolute` と `top`・`left` の 0 を足す。リサイズ中は `data-resizing` が付くので、そのときは transition を止める |
+| `field` と `input`（`textarea`） | `TextField` | `root` → `Root`、`label` → `Label`、`helperText` → `Description`、`errorText` → `ErrorMessage`、`requiredIndicator` → `Label` の中の `span`、`input` のレシピ → `Input`（`TextArea`） | Kobalte の `ErrorMessage` は、`validationState="invalid"` のときだけ描かれる |
+| `checkbox` | `Checkbox` | `root` → `Root`、`control` → `Control`、`indicator` → `Indicator`、`label` → `Label`、`input` → `Input` | フォーカスは隠した `Input` に付く。`Input` を `Control` の前に置いて `peer` のクラスを付け、`control` の `focusVisibleRing` を `_peerFocusVisible` の輪に書き換える（推論。試していない） |
+| `switch` | `Switch` | `root` → `Root`、`control` → `Control`、`thumb` → `Thumb`、`label` → `Label`、`input` → `Input` | フォーカスはチェックボックスと同じ。`thumb` の `transition: 'inset-inline-start 0.12s ease'` は、下の「動きの置き換え」で書き換える |
+
+### 足す条件
+`conditions.ts` の `parkUiConditions` を、preset の `conditions.extend` に入れる（`parkUiPreset` に入っている）。
+
+| 条件 | 中身 | 理由 |
+|---|---|---|
+| `open` | Panda の既定に `[data-expanded]` を足す | Kobalte は開いた部品に `data-expanded` を付ける |
+| `checked` | Park UI の条件に `[data-indeterminate]` を足す | Kobalte はどちらでもないチェックボックスに `data-indeterminate` を付ける |
+| `on` | Park UI の条件に `[data-pressed]` を足す | Kobalte のトグルは `data-pressed` を付ける |
+| `hover`、`active`、`invalid` | Park UI のまま | 使えない部品にホバーと押した見た目を出さない。`invalid` は `:user-invalid` も見る |
+
+Park UI の `light`（`:root &, .light &`）は写さない。design-picker の preset は、選んだ基調を `base` に、もう一方を `_dark` か `_light` に入れるので、`:root` に当たる `light` があると、基調が暗いときも明るい色が出てしまう。
+
+### トークン名の当てはめ
+Park UI のレシピが参照する名前と、つなぐ先の土台のトークンである。`tokens.ts` と `text-styles.ts` に入っている。つなぐ先はすべて design-picker の書き出しにあるトークンで、新しい値は作らない。
+
+| Park UI の名前 | つなぐ先 |
+|---|---|
+| `fg.default`、`fg.muted` | 土台の同じ名前 |
+| `fg.subtle` | `fg.muted`（土台で、背景とのコントラストを確かめてある色） |
+| `canvas` | `bg.canvas` |
+| `border`（`border.DEFAULT`） | `border.default` |
+| `black.a7`（Dialog の幕） | `bg.backdrop` |
+| `gray.1`、`gray.2`、`gray.4` | `bg.canvas`、`bg.muted`、`border.default` |
+| `gray.surface.bg`、`gray.surface.bg.hover` | `bg.surface`、`bg.muted` |
+| `gray.solid.bg`、`gray.solid.fg`（Tooltip など） | `fg.default`、`bg.surface` |
+| `gray.surface.border`、`gray.outline.border` | `border.strong`（入力欄の境目として、コントラスト 3 以上を確かめてある色） |
+| `colorPalette.solid.bg`、`.solid.bg.hover`、`.solid.fg` | `accent` の段階では `accent.default`、`accent.hover`、`accent.fg` |
+| `colorPalette.subtle.bg`、`.subtle.bg.hover`・`.active`、`.subtle.fg` | `accent.subtle`、`accent.subtleHover`、`accent.subtleFg` |
+| `colorPalette.surface.*`、`.outline.*`、`.plain.*` | `accent.subtle`、`accent.subtleHover`、`accent.default`、`accent.text` の組み合わせ（`tokens.ts` の `palette()`） |
+| `radii.l1`、`l2`、`l3` | 土台の `radii.sm`、`radii.md`、`radii.lg` |
+| `shadows.xs`〜`xl` | 土台の `shadows.card`。影を「枠線だけ」にした土台では影が出ないので、浮かぶ部品（Dialog、Menu など）の中身には `border: "card"` を足す |
+| `spacing` と `sizes` の数（`0.5`〜`96`）、`sizes.xs`〜`8xl`・`full`、ブレークポイント | preset-panda の値（design-picker の書き出しに入っている） |
+| `fontWeights`（`medium`、`semibold` など） | preset-panda の値（design-picker の書き出しに入っている） |
+| `textStyles` の `xs`・`sm`・`label` | 土台の `fontSizes.sm` と `lineHeights.caption`（土台に 14px 未満の文字はないので、`xs` も `sm` にする） |
+| `textStyles` の `md` | `fontSizes.md` と `lineHeights.body` |
+| `textStyles` の `lg`〜`3xl` | 同じ名前の `fontSizes` と `lineHeights.heading` |
+| `zIndex.dropdown`、`modal`、`tooltip` など | Park UI の重なりの順番（`tokens.ts`） |
+| `--global-color-focus-ring` | `accent.default`（Park UI は灰色の `solid.bg` だが、フォーカスの輪は土台のメインの色にする） |
+| `colors.error`、`colorPalette.contrast`、ほかの色の段階（`red` など） | つないでいない。使う部品を写すときに、ユーザーに色を決めてもらい、design-picker に足してからつなぐ |
+
+- `colorPalette` は `gray`（`html` の既定）と `accent` の2つにする。レシピの `colorPalette` の variant は、この2つだけを選べるようにする。
+- 色の名前でレシピを書き換えたくなったら、先に `tokens.ts` に別名を足せないかを考える。
+
+### 動きの置き換え
+Park UI のレシピは、開閉を keyframes（`animationName`、`animationStyle`）と Park UI の時間（`fast`、`normal`、`slowest` など）・イージング（`emphasized-in` など）で動かす。スキルの「モーション」の決まりに合わせて、すべて書き換える。
+
+| Park UI の書き方 | 書き換え先 |
+|---|---|
+| `_open` の `animationName: 'fade-in'` など（幕） | `transitionProperty: "opacity"`、`transitionTimingFunction: "outQuint"`。`_open` で `transitionDuration: "base"` と `_starting: { opacity: "0" }`、`_closed` で `opacity: "0"`・`pointerEvents: "none"`・`transitionDuration: "exit"` |
+| Dialog の `motionPreset`（`scale`、`slide-in-*`） | `openCloseFrom({ opacity: "0", translate: "0 -0.5rem" })` など、同じ移動量の transition。既定は `slide-in-top`（少し上から下りる）。開く `base`、閉じる `exit` |
+| Menu・Popover・Select・Tooltip の `slide-fade-in`・`scale-fade-in` | 移動も拡大もやめ、`opacity` のフェードだけにする。現れるときは `instant`、消えるときは `exit` |
+| Drawer の `slide-from-*` | 画面の端からの transition（`translate`）。開く `modal`、閉じる `exit` |
+| Accordion・Collapsible の `expand-height`・`collapse-height` | `AutoHeight` で包む。レシピに高さの keyframes を書かない |
+| Tabs の `indicator` | `transitionProperty: "transform, width, height"`、`base`、`outQuint`。`data-resizing` のときは `transitionDuration: "instant"` |
+| `transition: 'colors'`、`transition: 'common'`、`transition: 'backgrounds'` | Panda の既定のイージング（ease 系）が入るので使わない。`transitionProperty` を書き、ホバーで色が変わる所は `_hover` で `instant`・戻るときは `exit`、ドラッグの受け先などの色の変化は `fast` にする |
+| `'inset-inline-start 0.12s ease'` のような生の値 | `transitionProperty` と `durations`・`easings` のトークンに分ける |
+| 閉じる途中の要素 | `pointerEvents: "none"` を付ける |
+| 動きを減らす設定 | `openCloseFrom()` は `_motionReduce` で移動と拡大をやめる。ほかの移動も `_motionReduce` で止める |
+
+- Kobalte は閉じた部品をすぐに外すので、消えるフェードを見せるには、`exit` の時間だけ `forceMount` で残す（「動きを付ける道具」の 4 を参照）。
+- 開閉は transition で書くので、閉じる途中で開き直すと、その位置から戻る。
+- 繰り返す動き（Skeleton の点滅）だけは keyframes を使ってよい。名前は preset に自分で定義し、時間とイージングはスキルのトークンを使う。
+
+### `docs/park-ui-mapping.md`
+Park UI から写した部品ごとに、次の形で記録する。
+
+````md
+## dialog
+
+- 写した元: chakra-ui/park-ui の `packages/preset/src/recipes/dialog.ts`、コミット `<SHA>`（<日付>）
+- 写した先: `src/shared/design-system/park-ui/recipes/dialog.ts`、`src/shared/ui/dialog/`
+- Kobalte: `@kobalte/core` <バージョン> の `Dialog`、`AlertDialog`
+
+| Park UI のスロット | Kobalte の部品 |
+| --- | --- |
+| `backdrop` | `Dialog.Overlay` |
+| `positioner` | なし。`div` で代える |
+| `content` | `Dialog.Content` |
+
+### 書き換えた所
+1. スロット名の読み込み: `dialogAnatomy` を、同じ名前の文字列の配列にした。
+2. 動き: `_open`・`_closed` の keyframes を transition にした（開く `base`、閉じる `exit`、`outQuint`）。
+3. 枠線: 浮かぶ部品なので、`content` に `border: "card"` を足した。
+
+### 足したトークンと条件
+- `tokens.ts` に `black.a7` → `bg.backdrop` を足した。
+````
+
+- 書き換えた所は、Park UI の元の行と比べて分かる粒度で書く（「動きを直した」ではなく、どのスロットのどのプロパティを何に変えたか）。
+- Park UI を新しいコミットに上げるときは、元のコミットと新しいコミットのレシピの差分を見て、書き換えた所に当たらない変更だけを取り込む。
+
+### ライセンス
+- Park UI は MIT ライセンスである。`src/shared/design-system/park-ui/park-ui.LICENSE` に全文を置く（ひな形に入っている）。
+- Park UI から写したファイルの先頭には、次の見出しを付ける。`/*!` で始まるコメントと `SPDX-License-Identifier` は、`uinaf/no-comments` が「ライセンスの表記」として残すので、`src/` のコメントの制限にかからない。
+
+```ts
+/*!
+ * Copied from Park UI (https://github.com/chakra-ui/park-ui), packages/preset/src/recipes/dialog.ts
+ * at commit <SHA>, and changed as docs/park-ui-mapping.md lists.
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2025 cschroeter. The license is in ../park-ui.LICENSE
+ */
+```
+
+- 見出しの中身（パス、コミット、著作権の行）は、写した元に合わせる。Park UI のライセンスの著作権の行が変わったら、合わせて直す。
 
 ## アイコン
 - **unplugin-icons** を Vite のプラグインとして使い、`compiler: 'solid'` を指定する。アイコンのデータは Iconify の **Tabler**（`@iconify-json/tabler`）だけを入れる。
