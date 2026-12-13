@@ -22,7 +22,9 @@
 ## 品質ツール
 | 目的 | ツール | 要件 |
 |---|---|---|
-| Lint / Format | Ultracite（Oxlint + Oxfmt） | Vite+ の `lint` / `fmt` 設定に Ultracite のルールセットを適用する。両立のさせ方を確認し、できなければ報告する |
+| Lint の土台 | `@cloudflare/oxlint-config`（Vite+ 用の入口 `@cloudflare/oxlint-config/vite-plus`） | 下の「Lint の構成」を参照 |
+| Solid の lint | `eslint-plugin-solid`（Solid 2.0 用の設定 `configs/v2`） | Oxlint の `jsPlugins` で動かす |
+| Format | Oxfmt（Vite+ の `fmt`） | |
 | デザインシステムの lint | `@pandacss/eslint-plugin`（Oxlint 用の入口） | `references/design-system.md` を参照 |
 | 未使用コードと依存 | knip | 未使用の export・ファイル・依存を検出する |
 | 命名規則 | ls-lint | ディレクトリとファイル名を kebab-case に限定する |
@@ -30,14 +32,29 @@
 | バンドルサイズ | size-limit | 上限を決めて CI でチェックする（初期値は初回ビルドの値 +10% 程度） |
 | 依存の更新 | Renovate | 下の「依存関係の安全性」を参照 |
 
+### Lint の構成
+`vite.config.ts` の `lint` に、次の順で積み上げる。
+
+1. **土台: `@cloudflare/oxlint-config/vite-plus`** を `lint.extends` に追加する。README に従い、`env` と `ignorePatterns` も preset から引き継ぐ。
+   - 型安全、Promise の扱い、型だけの import のルールと、anti-slop 由来のルール（型アサーションの連鎖、`unknown` を返す関数、危険な辞書型など）が入っている。
+   - Vite+ に同梱された Oxlint と type-aware の仕組みをそのまま使う。
+2. **React 向けのルールをすべて無効にする。** 土台の `@nkzw/oxlint-config` は React 向けのルール（`react`、`react-hooks`）を含むため。
+   - 無効にする方法（plugins の上書き、ルールの個別 off など）は、使っている Oxlint のバージョンで確認する。
+   - 土台が要求する JS プラグインのパッケージ（`eslint-plugin-react-hooks` など）を、使わなくてもインストールする必要があるかを確認する。
+   - **解決後の設定に `react/` と `react-hooks/` のルールが1つも残っていないことを確かめるスクリプトを用意し、CI で実行する。** 土台の更新で React のルールが増えても気づけるようにするため。
+3. **Solid 2.0 のルール:** `eslint-plugin-solid` を `jsPlugins` に追加し、Solid 2.0 用の設定（`eslint-plugin-solid/configs/v2`）を適用する。Solid 公式テンプレートと同じ構成にする。
+4. **アクセシビリティ:** Oxlint の `jsx-a11y` プラグインを有効にする（Solid の JSX で誤検知するルールがあれば個別に無効にする）。
+5. **デザインシステム:** `@pandacss/eslint-plugin/oxlint`（`references/design-system.md` を参照）。
+6. **コメントの AI slop:** `eslint-plugin-no-comment-slop` を `jsPlugins` に追加する。
+7. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
+
+土台のルールで、この構成の方針と衝突するもの、Solid で誤検知するものは、無効にする理由を設定ファイルにコメントで残す。
+
 ### AI slop 対策
-AI エージェントが書きがちな、根拠の薄いコードやコメントを lint で拒否する。
-- **Ultracite の `anti-slop` preset を有効にする**（`ultracite init` の `--js-plugins anti-slop`、または `ultracite/oxlint/anti-slop` を extends に追加）。Ultracite に同梱されているので追加のインストールは不要。
-  - 境界のモジュール（各スライスの `api` セグメント、Valibot のスキーマ、`src/shared/config/env.ts`）では、`no-unknown-parameters` と `no-runtime-typeof` を無効にする。「外から来るデータは `unknown` で受けて parse する」方針と衝突するため。
-- **`eslint-plugin-no-comment-slop` を Oxlint の `jsPlugins` に追加する**。AI っぽいコメント（大げさな言葉、コードの言い直しなど）を検出する。
-- 理由のない lint 無効化コメントを禁止する。Oxlint で使えるルール（無効化コメントに理由を必須にするもの、使われていない無効化コメントを報告するもの）を確認して有効にする。
+- 上の土台（anti-slop 由来のルール）と `eslint-plugin-no-comment-slop` で、AI が書きがちな根拠の薄いコードとコメントを拒否する。
+- 境界のモジュール（各スライスの `api` セグメント、Valibot のスキーマ、`src/shared/config/env.ts`）で、`unknown` の引数や `typeof` のチェックを禁止するルールが有効になっている場合は、そこだけ無効にする。「外から来るデータは `unknown` で受けて parse する」方針と衝突するため。
+- 使われていない無効化コメントを報告する設定（`reportUnusedDisableDirectives`）を有効にする。無効化コメントに理由を必須にするルールが Oxlint で使えれば、それも有効にする。
 - AGENTS.md に「lint エラーを無効化コメントや設定の変更で黙らせない。直せない場合は理由を報告する」と書く。
-- 参考: `@cloudflare/oxlint-config` は anti-slop のルールの大半を取り込んだ土台の設定で、Vite+ 用の入口もある。ただし React 向けのルールを含むため、この構成では Ultracite（Solid 用 preset あり）を土台にする。
 
 ### Oxlint で追加するルール
 - `as` による型アサーションを禁止する（`as const` と、branded type を作るモジュールだけ例外）。

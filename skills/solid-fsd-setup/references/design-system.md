@@ -17,7 +17,7 @@
 
 ## 強制する仕組み
 - Panda の設定で `strictTokens: true` と `strictPropertyValues: true` を有効にする。
-- `@pandacss/eslint-plugin` の Oxlint 用の入口（`@pandacss/eslint-plugin/oxlint`）を、Ultracite の Oxlint 設定の `jsPlugins` に追加する。
+- `@pandacss/eslint-plugin` の Oxlint 用の入口（`@pandacss/eslint-plugin/oxlint`）を、Vite+ の `lint` 設定の `jsPlugins` に追加する。
   - recommended 相当のルール（`no-invalid-token-paths`、`prefer-token` など）をすべて有効にする。
   - オプションの `no-primitive-token` を有効にし、アプリのコードではセマンティックトークンだけを使わせる。デザインシステムの定義ファイルだけは例外にする。
   - エスケープハッチ（`[xxx]` 構文）を禁止するルールがあれば有効にする。なければ、使ってよい場所をデザインシステムの中だけに限定する方法を報告する。

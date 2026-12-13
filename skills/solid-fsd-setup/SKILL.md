@@ -1,6 +1,6 @@
 ---
 name: solid-fsd-setup
-description: Solid.js 2.0 + Feature-Sliced Design 2.1 + Panda CSS のフロントエンドプロジェクトを、Vite+・Ultracite（Oxlint/Oxfmt）・steiger・Valibot・Temporal・Paraglide・Storybook/Vitest まで含めてセットアップする。新規 FE プロジェクトの立ち上げ、または既存プロジェクトをこの構成に寄せるときに使う。
+description: Solid.js 2.0 + Feature-Sliced Design 2.1 + Panda CSS のフロントエンドプロジェクトを、Vite+・Oxlint（Cloudflare preset + eslint-plugin-solid）・steiger・Valibot・Temporal・Paraglide・Storybook/Vitest まで含めてセットアップする。新規 FE プロジェクトの立ち上げ、または既存プロジェクトをこの構成に寄せるときに使う。
 ---
 
 # Solid 2.0 + FSD フロントエンド プロジェクトセットアップ
@@ -38,7 +38,8 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | 環境変数 | t3-env（`@t3-oss/env-core`）+ Valibot |
 | 日付 | Temporal API + `temporal-polyfill` |
 | i18n | Paraglide JS |
-| Lint / Format | Ultracite（Oxlint + Oxfmt、Solid preset、anti-slop preset）+ `@pandacss/eslint-plugin`（Oxlint 用の入口）+ `eslint-plugin-no-comment-slop` |
+| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `eslint-plugin-no-comment-slop` |
+| Format | Oxfmt（Vite+ の `fmt`） |
 | 構成チェック | steiger、ls-lint、knip |
 | テスト | Vitest（unit + Storybook のブラウザモード）、fast-check、Stryker |
 | API モック | MSW |
@@ -85,7 +86,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
   - 作業後に `pnpm check` を実行すること
   - lint エラーを無効化コメントや設定の変更で黙らせないこと（直せない場合は理由を報告する）
 - `CLAUDE.md` は `AGENTS.md` を参照するだけにし、内容を重複させない。
-- Ultracite や Vite+ がエージェント向けファイルを生成する場合は、それと矛盾しないようにまとめる。
+- Vite+ がエージェント向けファイルを生成する場合は、それと矛盾しないようにまとめる。
 
 ### 7. 完了を確認する
 `package.json` に次のスクリプトを用意する（Vite+ で動かせるものは `vp` 経由）。
