@@ -51,7 +51,8 @@
 6. **デザインシステム:** `@pandacss/eslint-plugin/oxlint`（`references/design-system.md` を参照）。
 7. **コメントの AI slop:** `eslint-plugin-no-comment-slop` を `jsPlugins` に追加する。
 8. **命名規則:** `eslint-plugin-check-file`（下の「命名規則」を参照）。
-9. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
+9. **UI の独自ルール:** `tools/oxlint/ui-rules/` のプラグイン（`references/design-system.md` の「独自の lint ルール」を参照）。
+10. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
 
 土台のルールで、この構成の方針と衝突するもの、Solid で誤検知するものは、無効にする理由を設定ファイルにコメントで残す。
 
