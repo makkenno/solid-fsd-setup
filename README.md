@@ -29,7 +29,8 @@ skills/solid-fsd-setup/
 │   ├── testing.md               # Vitest、Storybook、PBT、Mutation Testing
 │   └── deploy-cloudflare.md     # 公開（任意）: Cloudflare Workers と cf
 ├── assets/
-│   └── design-picker.html       # デザインの土台を順番に選ぶツール
+│   ├── design-picker.html       # デザインの土台を順番に選ぶツール
+│   └── design-sample.example.js # ツールの右側に出すアプリの見本の例
 ├── scripts/
 │   ├── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し（入口）
 │   └── find-similar-jsx/        # 入口が読むモジュール

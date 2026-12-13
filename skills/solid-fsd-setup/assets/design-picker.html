@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>デザインの土台を選ぶ</title>
-<meta name="claude:search" content="UIデザインの土台を、決めるべき順番に1つずつ選んでいくツールです。雰囲気、ライトかダークかの基調、書体、本文の大きさ、文字のスケール、余白、メインの色、グレー、角丸、影を見比べながら選ぶと、右側のサンプル画面に反映されます。選択肢にない値は自由に指定でき、最後に選んだ結果をJSONとPanda CSSのpresetのコードとして書き出します。デザイントークンのジェネレーター、スタイルガイドのウィザード。">
+<meta name="claude:search" content="UIデザインの土台を、決めるべき順番に1つずつ選んでいくツールです。雰囲気、ライトかダークかの基調、書体、本文の大きさ、文字のスケール、余白、メインの色、グレー、角丸、影を見比べながら選ぶと、右側のサンプル画面（作るアプリの見本を渡すこともできます）に反映されます。選択肢にない値は自由に指定でき、最後に選んだ結果をJSONとPanda CSSのpresetのコードとして書き出します。デザイントークンのジェネレーター、スタイルガイドのウィザード。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;700&family=M+PLUS+1p:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
@@ -91,40 +91,72 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 
 <style>
 .pvw{position:sticky;top:0;padding:24px max(4vw,16px) 40px;background:var(--soft);min-height:100%}
+@media(min-width:901px){.pvw{max-height:100vh;overflow-y:auto}}
 @media(max-width:900px){.pvw{position:static}}
-.pvw>p{font-size:13px;color:var(--sub);margin-bottom:10px}
 .pvhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .pvhead p{font-size:13px;color:var(--sub)}
-.pvt{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.pvt{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .pvt button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px;cursor:pointer}
 .pvt button[aria-pressed=true]{background:var(--sel);color:var(--bg)}
-#pv{--r-c:8px;--r-card:12px;--r-badge:999px;font-family:var(--f);color:var(--fg);background:var(--canvas);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.pvs{display:inline-flex;margin-bottom:10px}
+.pvw [hidden]{display:none!important}
+.pvw .warn{margin-bottom:10px}
+.pvpaste{margin-top:16px;font-size:14px}
+.pvpaste summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.pvpaste p{color:var(--sub);font-size:13px;margin-bottom:8px}
+/* The sample screen. Every look comes from the design tokens below; samples may use only these. */
+#pv{font-family:var(--font-body);color:var(--fg-default);background:var(--bg-canvas);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 #pv *{font-family:inherit}
-.pv-bar{display:flex;align-items:center;gap:10px;padding:var(--in-sm) var(--in-md);background:var(--surface);border-bottom:1px solid var(--bd)}
-.pv-dot{width:22px;height:22px;border-radius:var(--r-badge);background:var(--ac)}
-.pv-bar b{font-size:var(--t-sm);font-weight:700}
-.pv-body{padding:var(--in-md);display:grid;gap:var(--g-lg)}
-.pv-h1{font-size:var(--t-2xl);line-height:1.4;font-weight:700}
-.pv-muted{color:var(--mut);font-size:var(--t-sm);line-height:1.6}
-.pv-card{background:var(--surface);border:var(--card-bd);box-shadow:var(--sh);border-radius:var(--r-card);padding:var(--in-md);display:grid;gap:var(--g-sm)}
-.pv-badge{justify-self:start;background:var(--ac-sub);color:var(--ac-sub-fg);font-size:var(--t-sm);font-weight:700;border-radius:var(--r-badge);padding:2px 10px}
-.pv-h3{font-size:var(--t-lg);line-height:1.4;font-weight:700}
-.pv-p{font-size:var(--t-md);line-height:var(--lh)}
-.pv-row{display:flex;flex-wrap:wrap;gap:var(--g-sm);margin-top:4px}
-.pv-b1,.pv-b2{font-size:var(--t-md);font-weight:700;min-height:var(--ctl);padding:0 18px;border-radius:var(--r-c);cursor:default}
-.pv-b1{background:var(--ac);color:var(--ac-fg);border:1px solid var(--ac)}
-.pv-b2{background:var(--surface);color:var(--fg);border:1px solid var(--bd-strong)}
-.pv-lab{display:grid;gap:6px;font-size:var(--t-sm);font-weight:700}
-.pv-in{min-height:var(--ctl);border:1px solid var(--bd-strong);border-radius:var(--r-c);padding:0 12px;font-size:16px;background:var(--surface);color:var(--fg);font-weight:400}
-.pv-list{list-style:none;margin:0;padding:0;background:var(--surface);border:var(--card-bd);box-shadow:var(--sh);border-radius:var(--r-card)}
-.pv-list li{display:flex;justify-content:space-between;gap:12px;padding:var(--in-sm) var(--in-md);border-top:1px solid var(--bd);font-size:var(--t-md);line-height:var(--lh)}
+#pv :where(h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote){margin:0}
+#pv :where(button,input,select,textarea){color:inherit}
+.pv-bar{display:flex;align-items:center;gap:10px;padding:var(--inset-sm) var(--inset-md);background:var(--bg-surface);border-bottom:1px solid var(--border-default)}
+.pv-dot{width:22px;height:22px;border-radius:var(--radius-badge);background:var(--accent-default);flex:none}
+.pv-bar b{font-size:var(--fs-sm);font-weight:700}
+.pv-body{padding:var(--inset-md);display:grid;gap:var(--gap-lg)}
+.pv-stack{display:grid;gap:var(--gap-md)}
+.pv-row{display:flex;flex-wrap:wrap;gap:var(--gap-sm);align-items:center}
+.pv-split{display:flex;flex-wrap:wrap;gap:var(--gap-sm);align-items:center;justify-content:space-between}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:var(--gap-md)}
+.pv-h1{font-size:var(--fs-2xl);line-height:var(--lh-heading);font-weight:700}
+.pv-h2{font-size:var(--fs-xl);line-height:var(--lh-heading);font-weight:700}
+.pv-h3{font-size:var(--fs-lg);line-height:var(--lh-heading);font-weight:700}
+.pv-p{font-size:var(--fs-md);line-height:var(--lh-body)}
+.pv-muted{color:var(--fg-muted);font-size:var(--fs-sm);line-height:var(--lh-caption)}
+.pv-num{font-variant-numeric:tabular-nums;color:var(--fg-muted)}
+.pv-card{background:var(--bg-surface);border:var(--border-card);box-shadow:var(--shadow-card);border-radius:var(--radius-card);padding:var(--inset-md);display:grid;gap:var(--gap-sm)}
+.pv-panel{background:var(--bg-muted);border-radius:var(--radius-card);padding:var(--inset-md);display:grid;gap:var(--gap-sm)}
+.pv-badge{justify-self:start;align-self:start;background:var(--accent-subtle);color:var(--accent-subtle-fg);font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-badge);padding:2px 10px}
+.pv-tag{justify-self:start;align-self:start;background:var(--bg-muted);color:var(--fg-default);border:1px solid var(--border-default);font-size:var(--fs-sm);border-radius:var(--radius-badge);padding:1px 10px}
+.pv-b1,.pv-b2,.pv-b3{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:var(--fs-md);font-weight:700;min-height:var(--size-control);padding:0 18px;border-radius:var(--radius-control);cursor:default;text-decoration:none}
+.pv-b1{background:var(--accent-default);color:var(--accent-fg);border:1px solid var(--accent-default)}
+.pv-b2{background:var(--bg-surface);color:var(--fg-default);border:1px solid var(--border-strong)}
+.pv-b3{background:transparent;color:var(--accent-text);border:1px solid transparent}
+.pv-lab{display:grid;gap:6px;font-size:var(--fs-sm);font-weight:700}
+.pv-in{min-height:var(--size-control);border:1px solid var(--border-strong);border-radius:var(--radius-control);padding:0 12px;font-size:16px;background:var(--bg-surface);color:var(--fg-default);font-weight:400}
+textarea.pv-in{border-radius:min(var(--radius-control),var(--radius-card));padding:10px 12px;min-height:calc(var(--size-control) * 2);line-height:var(--lh-body)}
+.pv-check{display:flex;gap:8px;align-items:center;font-size:var(--fs-md)}
+.pv-check input{accent-color:var(--accent-default);width:20px;height:20px;margin:0}
+.pv-list{list-style:none;margin:0;padding:0;background:var(--bg-surface);border:var(--border-card);box-shadow:var(--shadow-card);border-radius:var(--radius-card)}
+.pv-list li{display:flex;justify-content:space-between;gap:12px;padding:var(--inset-sm) var(--inset-md);border-top:1px solid var(--border-default);font-size:var(--fs-md);line-height:var(--lh-body)}
 .pv-list li:first-child{border-top:0}
-.pv-num{font-variant-numeric:tabular-nums;color:var(--mut)}
-.pv-link{color:var(--ac-text);font-size:var(--t-md);text-decoration:underline;text-underline-offset:3px}
+.pv-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--bg-surface);border:var(--border-card);box-shadow:var(--shadow-card);border-radius:var(--radius-card);overflow:hidden;font-size:var(--fs-md)}
+.pv-table th,.pv-table td{padding:var(--inset-sm) var(--inset-md);text-align:left;border-top:1px solid var(--border-default);line-height:var(--lh-body)}
+.pv-table th{font-size:var(--fs-sm);color:var(--fg-muted);background:var(--bg-muted);font-weight:700}
+.pv-table tr:first-child>*{border-top:0}
+.pv-table .pv-num{white-space:nowrap}
+.pv-tabs{display:flex;flex-wrap:wrap;gap:var(--gap-md);border-bottom:1px solid var(--border-default)}
+.pv-tabs>*{padding:var(--inset-sm) 2px;font-size:var(--fs-md);color:var(--fg-muted);border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}
+.pv-tabs>[aria-selected=true],.pv-tabs>[aria-current]{color:var(--fg-default);border-color:var(--accent-default);font-weight:700}
+.pv-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap-sm) var(--gap-md);font-size:var(--fs-md);line-height:var(--lh-body)}
+.pv-dl dt{color:var(--fg-muted)}
+.pv-divider{border:0;border-top:1px solid var(--border-default);margin:0}
+.pv-link{color:var(--accent-text);font-size:var(--fs-md);text-decoration:underline;text-underline-offset:3px}
 </style>
 <aside class="pvw" id="sample" aria-label="サンプル画面">
-  <div class="pvhead"><p>サンプル画面（表示している内容はサンプルです）</p>
+  <div class="pvhead"><p id="pvlabel">サンプル画面（表示している内容はサンプルです）</p>
     <div class="pvt" id="pvt" role="group" aria-label="サンプル画面のテーマ"><button type="button" data-pvt="light">ライト</button><button type="button" data-pvt="dark">ダーク</button></div></div>
+  <div class="pvt pvs" id="pvs" role="group" aria-label="見本の画面" hidden></div>
+  <p class="warn" id="pvwarn" hidden></p>
   <div id="pv">
     <div class="pv-bar"><span class="pv-dot"></span><b>学習ノート</b></div>
     <div class="pv-body">
@@ -147,8 +179,16 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
       <a class="pv-link" href="#main" tabindex="-1">すべての教材を見る</a>
     </div>
   </div>
+  <details class="pvpaste" id="pvpaste"><summary>作るアプリの見本を貼り付ける</summary>
+    <p>AI が用意した見本（<code>design-sample.js</code> の中身か、見本の HTML）を貼り付けると、右の画面がそのアプリの見本に変わります。見本はこのブラウザに保存されます。</p>
+    <textarea id="pv-src" aria-label="見本を貼り付け" placeholder='<section data-screen="一覧"> ... </section>'></textarea>
+    <div class="row"><button type="button" class="btn" id="pv-apply">見本を表示する</button><button type="button" class="btn" id="pv-reset">標準の見本に戻す</button><span id="pv-msg" class="why" role="status"></span></div>
+  </details>
 </aside>
 </div>
+
+<!-- A sample of the app being built. Optional: if design-sample.js sits next to this file, its screens replace the built-in sample. -->
+<script src="design-sample.js"></script>
 
 <script>
 {
@@ -471,6 +511,22 @@ const checksFor = (c) => [
 const checkList = (c) => `<ul class="checks">${checksFor(c).map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>`;
 
 /* ---------- preview ---------- */
+// The CSS variables a sample may use. Their names follow the Panda tokens in the preset (bg.surface → --bg-surface).
+const previewVars = (t, c) => ({
+  "--font-body": t.font.css,
+  "--lh-body": String(t.body.lh), "--lh-heading": "1.4", "--lh-caption": "1.6",
+  ...Object.fromEntries(Object.entries(t.sizes).map(([k, v]) => [`--fs-${k}`, `${v}px`])),
+  "--bg-canvas": c.canvas, "--bg-surface": c.surface, "--bg-muted": c.muted,
+  "--fg-default": c.fg, "--fg-muted": c.mut, "--border-default": c.bd, "--border-strong": c.bdStrong,
+  "--accent-default": c.ac, "--accent-hover": c.acHover, "--accent-fg": c.acFg,
+  "--accent-subtle": c.acSub, "--accent-subtle-fg": c.acSubFg, "--accent-text": c.acText,
+  "--inset-sm": `${t.density.insetSm}px`, "--inset-md": `${t.density.insetMd}px`,
+  "--gap-sm": `${t.density.gapSm}px`, "--gap-md": `${t.density.gapMd}px`, "--gap-lg": `${t.density.gapLg}px`,
+  "--size-control": `${t.density.ctl}px`,
+  "--radius-control": t.radius.pill ? "999px" : `${t.radius.md}px`, "--radius-card": `${t.radius.lg}px`,
+  "--radius-badge": t.radius.pill ? "999px" : `${t.radius.sm}px`,
+  "--border-card": t.elev.border ? `1px solid ${c.bd}` : "1px solid transparent", "--shadow-card": t.elev.shadow,
+});
 const pv = document.getElementById("pv");
 const pvt = document.getElementById("pvt");
 const applyPreview = () => {
@@ -478,20 +534,7 @@ const applyPreview = () => {
   const view = s.pvTheme ?? t.theme;
   const c = t.themes[view].hex;
   if (t.font.custom) ensureFont(t.font.custom);
-  const set = (k, v) => pv.style.setProperty(k, v);
-  set("--f", t.font.css);
-  set("--lh", String(t.body.lh));
-  for (const [k, v] of Object.entries(t.sizes)) set(`--t-${k}`, `${v}px`);
-  set("--canvas", c.canvas); set("--surface", c.surface); set("--fg", c.fg); set("--mut", c.mut);
-  set("--bd", c.bd); set("--bd-strong", c.bdStrong); set("--ac", c.ac); set("--ac-fg", c.acFg);
-  set("--ac-sub", c.acSub); set("--ac-sub-fg", c.acSubFg); set("--ac-text", c.acText);
-  set("--in-sm", `${t.density.insetSm}px`); set("--in-md", `${t.density.insetMd}px`);
-  set("--g-sm", `${t.density.gapSm}px`); set("--g-md", `${t.density.gapMd}px`); set("--g-lg", `${t.density.gapLg}px`);
-  set("--ctl", `${t.density.ctl}px`);
-  set("--r-c", t.radius.pill ? "999px" : `${t.radius.md}px`); set("--r-card", `${t.radius.lg}px`);
-  set("--r-badge", t.radius.pill ? "999px" : `${t.radius.sm}px`);
-  set("--card-bd", t.elev.border ? `1px solid ${c.bd}` : "1px solid transparent");
-  set("--sh", t.elev.shadow);
+  for (const [k, v] of Object.entries(previewVars(t, c))) pv.style.setProperty(k, v);
   for (const b of pvt.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.getAttribute("data-pvt") === view));
 };
 
@@ -934,6 +977,155 @@ pvt.addEventListener("click", (e) => {
   save();
 });
 
+/* ---------- the app's own sample screens ---------- */
+// A sample comes from design-sample.js next to this file, from ?sample=<script URL>, or from the paste box.
+// It is an HTML fragment: one <section data-screen="name"> per screen, styled only with the pv-* classes and the variables in previewVars.
+const SAMPLE_KEY = "design-picker-sample";
+const MAX_SCREENS = 4;
+const DEFAULT_PV = pv.innerHTML;
+const pvs = document.getElementById("pvs");
+const pvLabel = document.getElementById("pvlabel");
+const pvWarn = document.getElementById("pvwarn");
+const pvMsg = document.getElementById("pv-msg");
+const pvCss = document.createElement("style");
+document.head.append(pvCss);
+let sample = null;
+let screenIndex = 0;
+
+const BLOCKED = "script,style,iframe,frame,frameset,object,embed,link,meta,base,img,image,picture,video,audio,source,track,canvas,foreignObject,template,noscript,dialog";
+const DROP_ATTRS = ["src", "srcset", "action", "formaction", "ping", "background", "poster", "xlink:href", "autofocus"];
+const UNSAFE_CSS = /url\s*\(|@import|expression\s*\(|javascript:/i;
+// Literal colors and fonts do not follow the choices, so they are counted and reported.
+const LITERALS = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\s*\(|font-family\s*:(?!\s*(?:inherit|var\())|\b(?:color|background(?:-color)?|border(?:-[a-z]+)?)\s*:\s*(?:white|black|red|blue|green|gray|grey)\b/gi;
+
+const normalizeSample = (raw) => {
+  if (typeof raw === "string") return { app: "", html: raw };
+  if (isObj(raw) && typeof raw.html === "string") return { app: typeof raw.app === "string" ? raw.app.slice(0, 60) : "", html: raw.html };
+  return null;
+};
+// Accepts the whole design-sample.js, a JSON object, or the bare HTML.
+const sampleFromText = (text) => {
+  const raw = text.trim();
+  if (!raw) return null;
+  if (/designPickerSample/.test(raw)) {
+    const first = raw.indexOf("`");
+    const last = raw.lastIndexOf("`");
+    if (first < 0 || last <= first) return null;
+    const app = raw.match(/\bapp\s*:\s*["'`]([^"'`\n]*)["'`]/)?.[1] ?? "";
+    return { app, html: raw.slice(first + 1, last) };
+  }
+  if (raw.startsWith("{")) {
+    try { return normalizeSample(JSON.parse(raw)); } catch { return null; }
+  }
+  return raw.includes("<") ? { app: "", html: raw } : null;
+};
+
+const buildSample = (raw, from) => {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = raw.html;
+  let css = [...tpl.content.querySelectorAll("style")].map((x) => x.textContent ?? "").join("\n");
+  const notes = [];
+  if (UNSAFE_CSS.test(css)) { css = ""; notes.push("<style> に外部の読み込み（url() や @import）があったので、<style> を使っていません。"); }
+  let removed = 0;
+  for (const el of tpl.content.querySelectorAll(BLOCKED)) { if (el.localName !== "style") removed += 1; el.remove(); }
+  let literals = (css.match(LITERALS) ?? []).length;
+  for (const el of tpl.content.querySelectorAll("*")) {
+    for (const a of [...el.attributes]) {
+      const name = a.name.toLowerCase();
+      if (name.startsWith("on") || DROP_ATTRS.includes(name)) el.removeAttribute(a.name);
+      else if (name === "href" && !a.value.startsWith("#")) el.setAttribute("href", "#");
+      else if (name === "style") {
+        if (UNSAFE_CSS.test(a.value)) el.removeAttribute(a.name);
+        else literals += (a.value.match(LITERALS) ?? []).length;
+      }
+    }
+    if (el.matches("a, button, input, select, textarea, summary, [tabindex]")) el.setAttribute("tabindex", "-1");
+    if (el.localName === "button") el.setAttribute("type", "button");
+  }
+  if (removed) notes.push(`画像・スクリプトなど、見本で使えない要素を ${removed} 個取り除きました。`);
+  if (literals) notes.push(`CSS 変数を使っていない色や書体が ${literals} か所あります。そこには選んだ値が反映されません。`);
+  const sections = [...tpl.content.children].filter((el) => el.hasAttribute("data-screen")).slice(0, MAX_SCREENS);
+  const whole = document.createElement("div");
+  if (!sections.length) whole.append(tpl.content);
+  const screens = sections.length
+    ? sections.map((el, i) => ({ title: (el.getAttribute("data-screen") || `画面 ${i + 1}`).slice(0, 20), node: el }))
+    : [{ title: "画面", node: whole }];
+  if (!screens.some((x) => x.node.textContent.trim())) return null;
+  return { app: raw.app, screens, css, notes, from };
+};
+
+const showSample = () => {
+  pvCss.textContent = sample?.css ? `#pv{${sample.css}}` : "";
+  if (!sample) {
+    pv.innerHTML = DEFAULT_PV;
+    pvs.hidden = true;
+    pvWarn.hidden = true;
+    pvLabel.textContent = "サンプル画面（表示している内容はサンプルです）";
+    return;
+  }
+  screenIndex = Math.min(screenIndex, sample.screens.length - 1);
+  pv.replaceChildren(sample.screens[screenIndex].node.cloneNode(true));
+  pvLabel.textContent = `${sample.app ? `${sample.app}の` : "作るアプリの"}見本（内容は架空です）`;
+  pvs.hidden = sample.screens.length < 2;
+  pvs.innerHTML = sample.screens.map((x, i) => `<button type="button" data-screen-i="${i}" aria-pressed="${i === screenIndex}">${esc(x.title)}</button>`).join("");
+  pvWarn.hidden = sample.notes.length === 0;
+  pvWarn.textContent = sample.notes.join(" ");
+};
+const useSample = (raw, from) => {
+  const n = normalizeSample(raw);
+  const built = n ? buildSample(n, from) : null;
+  if (!built) return false;
+  sample = built;
+  screenIndex = 0;
+  showSample();
+  return true;
+};
+
+pvs.addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest("[data-screen-i]") : null;
+  if (!b || !sample) return;
+  screenIndex = Number(b.getAttribute("data-screen-i"));
+  showSample();
+});
+// The sample is a picture: links and forms in it do nothing.
+pv.addEventListener("click", (e) => { if (e.target instanceof Element && e.target.closest("a, button, summary, label")) e.preventDefault(); });
+pv.addEventListener("submit", (e) => e.preventDefault());
+document.getElementById("pv-apply").addEventListener("click", () => {
+  const text = document.getElementById("pv-src").value;
+  const raw = sampleFromText(text);
+  if (raw && useSample(raw, "paste")) {
+    try { localStorage.setItem(SAMPLE_KEY, JSON.stringify(raw)); } catch {}
+    pvMsg.textContent = "見本を表示しました。";
+  } else {
+    pvMsg.textContent = "見本として読めませんでした。<section data-screen=\"…\"> で囲んだ HTML か、design-sample.js の中身を貼り付けてください。";
+  }
+});
+document.getElementById("pv-reset").addEventListener("click", () => {
+  try { localStorage.removeItem(SAMPLE_KEY); } catch {}
+  sample = null;
+  showSample();
+  pvMsg.textContent = "標準の見本に戻しました。";
+});
+
+const loadSample = () => {
+  // A file next to this page (or named in ?sample=) wins over an earlier paste, so each project shows its own screens.
+  if (window.designPickerSample !== undefined && useSample(window.designPickerSample, "file")) return;
+  const param = new URLSearchParams(location.search).get("sample");
+  if (param) {
+    const tag = document.createElement("script");
+    tag.src = param;
+    tag.onload = () => { if (!useSample(window.designPickerSample, "file")) pvMsg.textContent = `${param} に見本がありませんでした。`; };
+    tag.onerror = () => { pvMsg.textContent = `${param} を読み込めませんでした。`; document.getElementById("pvpaste").open = true; };
+    document.head.append(tag);
+    return;
+  }
+  try {
+    const stored = JSON.parse(localStorage.getItem(SAMPLE_KEY) ?? "null");
+    if (stored) useSample(stored, "paste");
+  } catch {}
+};
+
+loadSample();
 render();
 }
 </script>

@@ -20,6 +20,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
 | `references/design-foundations.md` | デザインの土台（原則、書体、本文、見出し、余白、色、角丸、影）を決める手順 |
 | `assets/design-picker.html` | 土台を順番にビジュアルで選び、JSON・Panda の preset・原則の下書きを書き出すツール。ユーザーに開いてもらって使う |
+| `assets/design-sample.example.js` | design-picker.html の右側に出す「作るアプリの見本」の例（架空のアプリ）。書き方は `references/design-foundations.md` の「アプリの見本を用意する」 |
 | `references/design-system.md` | トークン、レシピ、部品、読み込み中の表示、モーション、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
 | `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
 | `references/deploy-cloudflare.md` | 公開（任意）。Cloudflare Workers の静的アセットに、`cf` で公開する手順 |
@@ -56,8 +57,9 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 ### 0. デザインの土台を選んでもらう（最初に案内する）
 セットアップには時間がかかるので、最初にユーザーにデザインの土台を選んでもらい、その間に AI は手順 1 以降を進める。
 - まず、`references/design-foundations.md` の「入口を選ぶ」に従って、参考にしたいサイトや画像、ブランドの指定、Figma などのデザインデータがあるかを聞く。なければ ① 選ぶツール、参考があれば ② 参考から起こす（AI が JSON を書いてからツールで微調整してもらう）、デザインデータがあれば ③ 取り込む。
-- ① と ② では、`assets/design-picker.html`（このスキルのフォルダの中）を、ユーザーが開ける形で出す。出し方は `references/design-foundations.md` の「ツールの出し方」に従う。ローカルで動いているなら、ブラウザで開いたうえで、ファイルの絶対パスも伝える。
-- 次のように伝える: 「デザインの土台を選ぶツールを開きました。上から順に選び、最後のページの『まとめてコピー』を押して、ここに貼り付けてください。その間に、ほかのセットアップを進めておきます。」
+- ① と ② では、ツールを開く前に、作ろうとしているアプリの代表的な画面（1〜2 画面。例: 一覧と詳細、主要な操作の画面）の見本を用意する。見本は `references/design-foundations.md` の「アプリの見本を用意する」の形式で `design-sample.js` に書く。既存のプロジェクトに寄せるときは、今ある画面を見て見本を作る。何を作るかがまだ分からなければ、ユーザーに 1〜2 文で聞く。
+- 見本を用意したら、`assets/design-picker.html`（このスキルのフォルダの中）を、ユーザーが開ける形で出す。出し方は `references/design-foundations.md` の「ツールの出し方」に従う（作業用のフォルダに、ツールと見本を並べて置いて開く）。ローカルで動いているなら、ブラウザで開いたうえで、ファイルの絶対パスも伝える。
+- 次のように伝える: 「デザインの土台を選ぶツールを開きました。右側に、これから作るアプリの見本の画面を出しています。上から順に選び、最後のページの『まとめてコピー』を押して、ここに貼り付けてください。その間に、ほかのセットアップを進めておきます。」
 - 貼り付けを待つ間も、手順 1〜3 と、手順 4 のうちデザインシステム以外の作業は進めてよい。
 - **貼り付けられるまで、preset・`shared/ui` の部品・ページの作成には進まない。仮の値やおすすめの値で先に作らない。** ほかの作業が終わっても貼り付けがなければ、作業を止めて、もう一度ツールの場所を伝えて待つ。
 
