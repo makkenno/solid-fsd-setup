@@ -4,7 +4,7 @@ Solid.js 2.0 + Feature-Sliced Design 2.1 + Panda CSS のフロントエンドプ
 
 ## 含まれる構成
 
-- **フレームワーク**: Solid.js 2.0、TanStack Router
+- **フレームワーク**: Solid.js 2.0、TanStack Router、TanStack Query
 - **ツールチェーン**: Vite+、mise（Node.js LTS）、pnpm
 - **スタイリング**: Panda CSS（strict 設定 + 公式 lint）によるデザインシステム
 - **ディレクトリ構成**: Feature-Sliced Design 2.1（Pages First）を steiger で強制

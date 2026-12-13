@@ -27,3 +27,9 @@
   - loader の定義
 - 画面の実装はすべて `pages` に書く。
 - `src/app/routes/` だけは、TanStack Router の命名規則（`__root.tsx`、`$id.tsx` など）のため ls-lint の例外にする。
+
+## データ取得の置き場所
+- TanStack Query の `QueryClient` と Provider は `app` レイヤーに置く。
+- クエリの定義（`queryOptions`）と mutation は、まずそれを使うページの `pages/<page>/api` に置く。
+- ほかのページでも同じものを使い始めたら、`entities/<entity>/api` に切り出す（Pages First の原則のとおり）。
+- ルートの `loader` は、`pages` のスライスの公開 API から `queryOptions` を読み込んで先読みする。

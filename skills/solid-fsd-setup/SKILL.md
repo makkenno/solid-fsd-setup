@@ -16,8 +16,8 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | ファイル | 内容 |
 |---|---|
 | `references/tooling.md` | ツールチェーン、品質ツール、steiger・ls-lint・knip・Renovate の設定方針、CI |
-| `references/architecture.md` | FSD 2.1 の構成、Pages First の原則、import ルール、ルーティング |
-| `references/coding-policies.md` | 型安全（Valibot）、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
+| `references/architecture.md` | FSD 2.1 の構成、Pages First の原則、import ルール、ルーティング、データ取得の置き場所 |
+| `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
 | `references/design-system.md` | トークン、レシピ、部品、Panda の strict 設定と lint |
 | `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
 
@@ -31,6 +31,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | 言語 | TypeScript 6.x（strict を強化） |
 | フレームワーク | Solid.js 2.0（`solid-js@^2` / `@solidjs/web@^2`） |
 | ルーティング | TanStack Router（`@tanstack/solid-router`。RC の場合はバージョンを完全固定） |
+| データ取得 | Solid 2.0 本体の非同期機能 + TanStack Query（`@tanstack/solid-query`。RC の場合はバージョンを完全固定） |
 | スタイリング | Panda CSS（`strictTokens` / `strictPropertyValues`） |
 | UI ライブラリ | Solid 2.0 対応の headless ライブラリを調べて選ぶ（手順2） |
 | バリデーション | Valibot |
@@ -69,7 +70,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 `references/tooling.md` と `references/architecture.md` に従って、ツールチェーン、TypeScript、ディレクトリ構成、品質ツール、Git フック、CI を整える。
 
 ### 4. 方針を実装に落とす
-`references/coding-policies.md` と `references/design-system.md` に従って、Valibot、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
+`references/coding-policies.md` と `references/design-system.md` に従って、Valibot、TanStack Query、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
 
 ### 5. テスト環境を整える
 `references/testing.md` に従って、Vitest の projects、Storybook、MSW、fast-check、Stryker を用意する。
@@ -78,7 +79,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 - `AGENTS.md` に次のことを簡潔に書く。
   - 技術スタックと、Solid 2.0 の書き方の注意点
   - FSD のルール、Pages First の原則、import のルール
-  - 型安全、日付、i18n の方針
+  - 型安全、データ取得、日付、i18n の方針
   - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
   - テストの書き方と置き場所
   - 作業後に `pnpm check` を実行すること
@@ -101,7 +102,7 @@ pnpm check           # lint / format チェック / typecheck / test / knip / ls
 1. `pnpm check` と `pnpm size` がエラーなしで通る。
 2. コミット時に Git フック（`vp staged`）が動く。
 3. サンプルとして次を作る。
-   - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、MSW のモック API、Temporal の日付表示を使う）
+   - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、TanStack Query と MSW のモック API、Temporal の日付表示を使う）
    - その Page のテストと、play 関数つきのストーリーをコロケーションして置く
    - PBT を使ったテストを1つ（branded type か日付のロジック）
 4. ライブラリの互換性の確認結果と、RC 版などで固定したバージョンの一覧を報告する。

@@ -14,6 +14,25 @@
 - 「必須3」は、最初は AGENTS.md のルールとレビューで守る。lint で強制するのは、必要になってからでよい（Oxlint の JS プラグインで独自ルールを作る）。
 - branded type の範囲を `pages` 内の UI 状態や表示用ラベルにまで広げない（コストに見合わないため）。
 
+## データ取得
+Solid 2.0 は非同期処理を本体の機能として持っている。キャッシュが必要な場面だけ TanStack Query（`@tanstack/solid-query`）を使う。
+
+### 使い分け
+| 場面 | やり方 |
+|---|---|
+| ページを開いたときに必要なデータ | TanStack Router の `loader` で、TanStack Query に先読みさせる（`ensureQueryData` など） |
+| 画面の中で読むデータ（キャッシュを共有したい） | TanStack Query のクエリ |
+| その部品の中だけで使う、使い捨てのデータ | Solid 本体の非同期 `createMemo` |
+| 更新 | TanStack Query の mutation か、Solid 本体の `action` + `createOptimistic` / `createOptimisticStore` |
+
+### ルール
+- Solid 1.x の `createResource`、`<Suspense>`、`refetch()` は使わない。Solid 2.0 では、Promise を返す `createMemo`、`<Loading>`、`<Errored>`、`isPending`、`refresh` を使う。
+- 読み込み中の表示は、最初の読み込みは `<Loading>`、再取得中は `isPending` で示す。再取得のたびに画面全体をスピナーに切り替えない。
+- `queryFn` の中で、レスポンスを `unknown` として受け取り Valibot で parse する。キャッシュには、検証済みで branded type になったデータだけを入れる。
+- クエリのキーと `queryFn` は `queryOptions` としてまとめ、置き場所は `references/architecture.md` の「データ取得の置き場所」に従う。
+- API は MSW でモックし、Storybook とテストで同じハンドラーを使う。
+- TanStack Query の Solid 2.0 対応版が RC の場合は、バージョンを完全に固定する。
+
 ## 環境変数（t3-env）
 - t3-env（`@t3-oss/env-core`）+ Valibot で `src/shared/config/env.ts` に定義し、起動時に検証する。
 - `import.meta.env` の直接参照を禁止する（`env.ts` の中だけ例外）。
