@@ -600,7 +600,11 @@ ${tie.d}。
 /* ---------- render ---------- */
 const stepsEl = document.getElementById("steps");
 const mainEl = document.getElementById("main");
-const render = (focus = false) => {
+const render = (stepChanged = false) => {
+  // Keep the scroll position and the focused control when only a choice changes.
+  const y = window.scrollY;
+  const controls = () => [...mainEl.querySelectorAll("button, input, textarea")];
+  const focusIndex = controls().indexOf(document.activeElement);
   stepsEl.innerHTML = STEPS.map((st, i) => `<button type="button" data-go="${i}" class="${s.visited.includes(i) ? "done" : ""}" ${i === s.step ? 'aria-current="step"' : ""}>${esc(st.t)}</button>`).join("");
   const id = STEPS[s.step].id;
   const last = s.step === STEPS.length - 1;
@@ -612,8 +616,15 @@ const render = (focus = false) => {
     document.getElementById("out-principles").textContent = o.principles;
   }
   applyPreview();
-  stepsEl.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  if (focus) mainEl.querySelector("h2")?.focus?.();
+  const current = stepsEl.querySelector("[aria-current]");
+  if (stepChanged && current instanceof HTMLElement) {
+    // Scroll only the step bar sideways; scrollIntoView would also move the page.
+    stepsEl.scrollLeft = current.offsetLeft - (stepsEl.clientWidth - current.offsetWidth) / 2;
+  }
+  if (!stepChanged) {
+    window.scrollTo({ top: y });
+    if (focusIndex >= 0) controls()[focusIndex]?.focus({ preventScroll: true });
+  }
   save();
 };
 const go = (i) => {
