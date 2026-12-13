@@ -44,7 +44,11 @@
 | 9 | 影と枠線 | 最後に、面の重なりの表し方を決める |
 
 ### 使い方
-- AI は `assets/design-picker.html` をそのまま開ける形で渡す（ページとして公開するか、ファイルとして渡す）。ユーザーが各ステップで選び、最後に表示される JSON をコピーして AI に渡す。
+- AI は `assets/design-picker.html` をそのまま開ける形で渡す（ページとして公開するか、ファイルとして渡す）。ユーザーが各ステップで選び、最後のページの「まとめてコピー」で 1 回だけコピーして、AI に貼り付ける。
+- 貼り付けられる内容には、次の 3 つのファイルが、パスと中身の組で入っている。AI はこの内容のとおりにファイルを作り（すでにあれば置き換え）、preset を `panda.config.ts` の `presets` に追加する。値は変えない。パスがプロジェクトの構成と合わない場合だけ合わせる。
+  - `docs/design-choices.json`: 選んだ結果。あとで見直すときに、ツールの「以前の結果を読み込む」に貼り付ける
+  - `src/shared/design-system/preset.ts`: Panda CSS の preset
+  - `docs/design-principles.md`: デザイン原則の下書き
 - 各ステップには、デジタル庁デザインシステムの値を基準にした「おすすめ」が付いている。迷ったらおすすめでよい。
 - 選択肢はすべて、最終的に Panda のトークンになる値だけで作られている（後から 1 つ上・1 つ下の値を試せるように）。
 
@@ -62,7 +66,7 @@
 - 文字と背景の組み合わせは、WCAG 2.2 のコントラスト比（本文 4.5 以上）を満たすものだけをセマンティックトークンにする。ツールはコントラスト比も表示する。
 
 ## 4. preset に反映する
-- `assets/design-picker.html` が出力する JSON を受け取り、Panda の preset（`references/design-system.md` の構成）に反映する。ツールは preset のひな形のコードも出力するので、それを出発点にしてよい。
+- ツールが書き出した preset（`src/shared/design-system/preset.ts`）を、そのまま使う。`references/design-system.md` の構成に合わせて、レシピやグローバルスタイルを同じ preset に足していく。
 - プリミティブトークン（色の段階、文字サイズのスケール、余白、角丸）と、セマンティックトークン（`bg.surface`、`fg.default`、`fg.muted`、`accent.default`、`border.default` など）の両方を作る。
 - 見出し・本文・補足の文字は `textStyles` にする。
 - 選んだ値と理由を `docs/design-principles.md` の末尾に記録する（後で「なぜこの値か」が分かるように）。
@@ -73,4 +77,4 @@
 ## 6. 育て方
 - 部品を足すときは「提案（必要性と使う場面、似た部品がないか） → 確認（採用、既存の部品と統合、却下） → 作成（レシピ、ストーリー、使い方）」の順にする。
 - 週 1 回の `pnpm ui:duplicates --fail` で、部品になっていない重複を見つける。
-- トークンや原則を変えるときは、`assets/design-picker.html` を開き直して、今の値（JSON を読み込める）から 1 つずつ見直す。
+- トークンや原則を変えるときは、`assets/design-picker.html` を開き直し、「以前の結果を読み込む」に `docs/design-choices.json` の中身を貼り付けて、今の値から 1 つずつ見直す。

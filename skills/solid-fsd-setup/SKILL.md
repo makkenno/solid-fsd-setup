@@ -81,7 +81,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 
 ### 4. 方針を実装に落とす
 `references/coding-policies.md` と `references/design-system.md` に従って、Valibot、TanStack Query、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
-- **preset の値を決める前に、`references/design-foundations.md` に従い、`assets/design-picker.html` をユーザーに開いてもらって土台を選んでもらう。** 書き出された JSON を受け取り、preset に反映する。値を AI が勝手に決めない。
+- **preset の値を決める前に、`references/design-foundations.md` に従い、`assets/design-picker.html` をユーザーに開いてもらって土台を選んでもらう。** ユーザーが「まとめてコピー」で貼り付けた内容のとおりに、3 つのファイル（選んだ結果の JSON、preset、原則の下書き）を作る。値を AI が勝手に決めない。
 - **ページを作る前に、`references/design-system.md` の「最初にそろえる部品」（`Heading` / `Text`、`Link`、`Card`、`PageLayout`、`ErrorState`、`EmptyState`、`Skeleton`、操作部品）をすべて用意する。**
 - UI の独自 lint ルールも、ページを作る前に用意し、テストを通しておく。スキルの `templates/tools/oxlint/ui-rules/` をコピーして使い、新しく書き直さない。
 

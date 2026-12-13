@@ -67,6 +67,8 @@ pre{overflow-x:auto;margin:0}
 .ok::before{content:"✓ ";font-weight:700}
 .ng::before{content:"! ";font-weight:700}
 .ng{color:light-dark(#b42318,#ff8a80)}
+.handoff{margin-top:20px;padding:18px;border:2px solid var(--sel);border-radius:12px}
+.parts{margin-top:18px}.parts summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
 .code{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 .code pre{padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:340px}
 .code .btn{position:absolute;top:8px;right:8px;background:var(--bg);min-height:36px;padding:6px 12px;font-size:13px}
@@ -468,22 +470,35 @@ const views = {
       [contrast(t.sem.ac, "#ffffff"), 4.5, "ボタンの文字とメインの色"], [contrast(t.sem.acText, "#ffffff"), 4.5, "リンクの文字と白い背景"],
       [contrast(t.sem.bdStrong, "#ffffff"), 3, "入力欄の枠線と白い背景（UI 部品の境目）"],
     ];
-    return `<h2>確認と書き出し</h2><p class="why">右のサンプル画面で全体を確認してください。気になる項目は「直す」から戻れます。決まったら、下の JSON を AI に渡すか、preset のコードを使ってください。</p>
+    return `<h2>確認と書き出し</h2><p class="why">右のサンプル画面で全体を確認してください。気になる項目は「直す」から戻れます。</p>
+    <div class="handoff">
+      <p class="sub2" style="margin-top:0">AI に渡す</p>
+      <p class="why">ボタンを押して、そのまま AI に貼り付けてください。選んだ結果・Panda CSS の preset・デザイン原則の下書きが、ファイルのパスつきで 1 つにまとまっています。</p>
+      <div class="row"><button type="button" class="btn pri" data-copy="bundle">まとめてコピー</button><span class="why" style="margin:0">${FILES.map((f) => `<code>${esc(f.path)}</code>`).join("・")}</span></div>
+    </div>
     <dl class="sum">${rows.map(([k, v, i]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd><dd><button type="button" data-go="${i}">直す</button></dd>`).join("")}</dl>
     <ul class="checks">${checks.map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>
-    <p class="sub2">1. 選んだ結果（JSON）</p><p class="why">AI に渡すときはこれをコピーします。あとで見直すときは、下の「読み込む」に貼り付けます。</p>
+    <details class="parts"><summary>中身を個別に見る</summary>
+    <p class="sub2">${esc(FILES[0].path)}（選んだ結果）</p><p class="why">あとで見直すときは、下の「読み込む」に貼り付けます。</p>
     <div class="code"><button type="button" class="btn" data-copy="json">コピー</button><pre id="out-json"></pre></div>
-    <p class="sub2">2. Panda CSS の preset</p><p class="why">preset のひな形です。<code>references/design-system.md</code> の構成に合わせて置き場所を決めてください。</p>
+    <p class="sub2">${esc(FILES[1].path)}（Panda CSS の preset）</p>
     <div class="code"><button type="button" class="btn" data-copy="preset">コピー</button><pre id="out-preset"></pre></div>
-    <p class="sub2">3. デザイン原則の下書き</p><p class="why"><code>docs/design-principles.md</code> の出発点です。理由と例は、自分たちの言葉で書き足してください。</p>
+    <p class="sub2">${esc(FILES[2].path)}（デザイン原則の下書き）</p><p class="why">理由と例は、自分たちの言葉で書き足してください。</p>
     <div class="code"><button type="button" class="btn" data-copy="principles">コピー</button><pre id="out-principles"></pre></div>
-    <p class="sub2">以前の JSON を読み込む</p>
-    <textarea id="import" aria-label="JSON を貼り付け" placeholder='{"choices": { ... } }'></textarea>
+    </details>
+    <p class="sub2">以前の結果を読み込む</p>
+    <p class="why">「まとめてコピー」した内容か、<code>${esc(FILES[0].path)}</code> の中身を貼り付けます。</p>
+    <textarea id="import" aria-label="以前の結果を貼り付け" placeholder='{"choices": { ... } }'></textarea>
     <div class="row"><button type="button" class="btn" id="do-import">読み込む</button><span id="import-msg" class="why" role="status"></span></div>`;
   },
 };
 
 /* ---------- outputs ---------- */
+const FILES = [
+  { key: "json", path: "docs/design-choices.json", lang: "json" },
+  { key: "preset", path: "src/shared/design-system/preset.ts", lang: "ts" },
+  { key: "principles", path: "docs/design-principles.md", lang: "md" },
+];
 const outputs = () => {
   const t = resolve(s);
   const choices = { mood: s.mood, pairs: s.pairs, tiebreak: s.tiebreak, font: s.font, body: s.body, scale: s.scale, density: s.density, key: t.keyHex, neutral: s.neutral, radius: s.radius, elev: s.elev };
@@ -594,7 +609,12 @@ ${tie.d}。
 - 角丸: ${t.radius.t}（${t.radius.sm} / ${t.radius.md} / ${t.radius.lg}px）
 - 影と枠線: ${t.elev.t}
 `;
-  return { json: JSON.stringify(json, null, 2), preset, principles };
+  const files = { json: JSON.stringify(json, null, 2), preset, principles };
+  const bundle = `design-picker.html でデザインの土台を選びました。次のファイルをこの内容で作成（すでにあれば置き換え）し、preset を panda.config.ts の presets に追加してください。値は変えずに使い、置き場所がプロジェクトの構成と合わない場合だけ、パスを合わせてください。
+
+${FILES.map((f) => `### ${f.path}\n\n\`\`\`\`${f.lang}\n${files[f.key].trimEnd()}\n\`\`\`\``).join("\n\n")}
+`;
+  return { ...files, bundle };
 };
 
 /* ---------- render ---------- */
@@ -661,7 +681,9 @@ mainEl.addEventListener("click", async (e) => {
   if (target.closest("#do-import")) {
     const msg = document.getElementById("import-msg");
     try {
-      const data = JSON.parse(document.getElementById("import").value);
+      const raw = document.getElementById("import").value;
+      const block = raw.match(/`{3,}json\s*\n([\s\S]*?)\n`{3,}/);
+      const data = JSON.parse(block ? block[1] : raw);
       const c = data.choices ?? data;
       const pick = (list, v) => (list.some((x) => x.id === v) ? v : undefined);
       s = {
