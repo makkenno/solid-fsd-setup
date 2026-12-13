@@ -26,8 +26,10 @@ skills/solid-fsd-setup/
 │   ├── coding-policies.md       # Valibot、データ取得、t3-env、Temporal、Paraglide
 │   ├── design-system.md         # トークン、レシピ、部品、モーション、独自 lint ルール
 │   └── testing.md               # Vitest、Storybook、PBT、Mutation Testing
-└── scripts/
-    └── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し
+├── scripts/
+│   └── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し
+└── templates/
+    └── tools/oxlint/ui-rules/   # UI の独自 lint ルール（実装とテスト）
 ```
 
 ## インストール

@@ -20,6 +20,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
 | `references/design-system.md` | トークン、レシピ、部品、読み込み中の表示、モーション、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
 | `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
+| `templates/tools/oxlint/ui-rules/` | UI の独自 lint ルール 5 つの実装とテスト。プロジェクトの `tools/oxlint/ui-rules/` にコピーして使う（`references/design-system.md` を参照） |
 | `scripts/find-similar-jsx.ts` | 似た JSX とスタイルを洗い出すスクリプト。プロジェクトの `scripts/` にコピーして使う（`references/tooling.md` を参照） |
 
 ## 技術スタック
@@ -74,7 +75,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 ### 4. 方針を実装に落とす
 `references/coding-policies.md` と `references/design-system.md` に従って、Valibot、TanStack Query、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
 - **ページを作る前に、`references/design-system.md` の「最初にそろえる部品」（`Heading` / `Text`、`Link`、`Card`、`PageLayout`、`ErrorState`、`EmptyState`、`Skeleton`、操作部品）をすべて用意する。**
-- UI の独自 lint ルール（`no-visual-styles-outside-design-system` を含む）も、ページを作る前に用意し、テストを通しておく。
+- UI の独自 lint ルールも、ページを作る前に用意し、テストを通しておく。スキルの `templates/tools/oxlint/ui-rules/` をコピーして使い、新しく書き直さない。
 
 ### 5. テスト環境を整える
 `references/testing.md` に従って、Vitest の projects、Storybook、MSW、fast-check、Stryker を用意する。

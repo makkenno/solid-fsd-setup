@@ -111,19 +111,47 @@
 - UI の独自 lint ルール（下の「独自の lint ルール」）を用意する。
 
 ## 独自の lint ルール
-既存の lint プラグイン（systomic など）は React と Tailwind が前提で、Solid 2.0 と Panda CSS では効かないため、必要なルールだけをプロジェクトの中に作る。
-- 置き場所: `tools/oxlint/ui-rules/`。Oxlint の JS プラグインとして `jsPlugins` に登録する。
-- 各ルールにはテストを書き（正しいコードと違反するコードの両方）、`pnpm test` で実行する。
-- ルール:
+既存の lint プラグイン（systomic など）は React と Tailwind が前提で、Solid 2.0 と Panda CSS では効かないため、プロジェクトの中に独自のルールを置く。**実装とテストはスキルの `templates/tools/oxlint/ui-rules/` に完成品があるので、それをコピーして使う**（新しく書き直さない）。
 
-| ルール | 内容 |
-|---|---|
-| `loading-requires-skeleton` | `<Loading>` には `fallback` が必須。`fallback` に渡す要素の名前は `Skeleton` で終わること |
-| `no-conditional-overlay` | ダイアログ、シート、ドロワー、ポップオーバーの部品（対象はオプションで指定）を、`<Show>` や `&&`・三項演算子で条件付きで描画しない。`open` で開閉する |
-| `prefer-focus-visible` | Panda のスタイルで `_focus` や `&:focus` を使わない。`_focusVisible` を使う（`_focusWithin` は可） |
-| `no-hover-interaction` | `onMouseEnter`、`onMouseOver`、`onPointerEnter` のハンドラーを使わない。ホバーは見た目の強調（Panda の `_hover`）だけに使う。`shared/ui` の中で必要な場合だけ、理由をコメントに書いて許可する |
-| `no-visual-styles-outside-design-system` | `pages`、`widgets`、`features`、`entities` の Panda のスタイル（`css()`、パターンの引数、`styled` の props など）では、配置と余白のプロパティだけを許可する。許可するもの: `display`、`position`、`inset` 系、`gap` 系、`padding` 系、`margin` 系、幅・高さとその最小・最大、`flex` 系、`grid` 系、`align` 系、`justify` 系、`order`、`overflow` 系。それ以外（色、背景、枠線、角丸、影、文字の大きさ・太さ・行の高さ、`textStyle`、`opacity`、`transition` など）はエラーにし、`shared/ui` の部品を使うよう案内する。許可リストはオプションで変えられるようにする |
+### 導入
+1. スキルの `templates/tools/oxlint/ui-rules/` を、プロジェクトの `tools/oxlint/ui-rules/` にそのままコピーする。
+2. devDependencies に `@oxlint/plugins`（ルールの型と `defineRule`）と `oxlint`（テストで使う `oxlint/plugins-dev` の RuleTester）を追加する。Vite+ が同梱する Oxlint と、追加する `oxlint` のバージョンをそろえる。
+3. Vitest の `unit` project の対象に `tools/**/*.test.ts` を含め、`pnpm test` でルールのテストも実行する。
+4. Vite+ の `lint` 設定に登録する。
 
+```ts
+// vite.config.ts の lint 内
+jsPlugins: [{ name: "ui", specifier: "./tools/oxlint/ui-rules/index.ts" }],
+rules: {
+  "ui/loading-requires-skeleton": "error",
+  "ui/no-conditional-overlay": "error",
+  "ui/no-hover-interaction": "error",
+  "ui/prefer-focus-visible": "error",
+},
+overrides: [
+  {
+    // デザインシステムを使う側のレイヤーだけ、見た目のスタイルを禁止する
+    files: ["src/{pages,widgets,features,entities}/**"],
+    rules: { "ui/no-visual-styles-outside-design-system": "error" },
+  },
+  {
+    // ホバーで動く処理が本当に必要な部品だけ、理由を書いて個別に許可する
+    // 例: files: ["src/shared/ui/tooltip/**"], rules: { "ui/no-hover-interaction": "off" }
+  },
+],
+```
+
+### ルール
+
+| ルール | 内容 | オプション |
+|---|---|---|
+| `loading-requires-skeleton` | `<Loading>` には `fallback` が必須。`fallback` に渡す要素（フラグメントの中も含む）は、すべて名前が `Skeleton` で終わること。文字、スピナー、`null`、変数は不可 | `components`（標準 `["Loading"]`）、`skeletonPattern`（標準 `"Skeleton$"`） |
+| `no-conditional-overlay` | ダイアログ、シート、ドロワー、ポップオーバーなどを、`<Show>`・`<Match>` の中や `&&`・`\|\|`・`??`・三項演算子で条件付きで描画しない。`open` で開閉する。常に描画している overlay の中身の条件分岐や、別の部品の関数の中は対象外 | `components`（標準 `AlertDialog`、`Dialog`、`Drawer`、`Modal`、`Popover`、`Sheet`）、`conditionals`（標準 `["Match", "Show"]`） |
+| `prefer-focus-visible` | Panda のスタイルやレシピで `_focus` や `&:focus` を使わない。`_focusVisible` を使う（`_focusWithin`、`&:focus-within` は可） | なし |
+| `no-hover-interaction` | `onMouseEnter`、`onMouseOver`、`onPointerEnter`（`onmouseenter`、`on:mouseenter` も）を使わない。ホバーは見た目の強調（Panda の `_hover`）だけに使う。必要な部品だけ、lint 設定の `overrides` で理由を書いて無効にする | `events`（標準 `["mouseenter", "mouseover", "pointerenter"]`） |
+| `no-visual-styles-outside-design-system` | `css()` と Panda のパターン（`stack`、`flex`、`grid` など）に渡すスタイルで、配置と余白のプロパティだけを許可する。ブレークポイント（`md` など）や条件（`_hover` など）の中も同じく検査する。それ以外（色、背景、枠線、角丸、影、文字の大きさ・太さ・行の高さ、`textStyle`、`transition` など）はエラーにし、`shared/ui` の部品を使うよう案内する。`overrides` で `pages`、`widgets`、`features`、`entities` にだけ適用する | `allowed`（許可するプロパティの一覧を置き換える）、`callees`（検査する関数。`styled.div` なども追加できる） |
+
+- ルールを変えたり足したりするときは、同じディレクトリのテスト（`*.test.ts`）に、正しいコードと違反するコードの両方を足す。
 - 時間、イージング、ぼかし、文字間隔、画面の高さなどの「値」の制限は、lint ではなくトークンの定義で行う（`strictTokens` により、トークン以外の値はエラーになる）。
 
 ## カタログ
