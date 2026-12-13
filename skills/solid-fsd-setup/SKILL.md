@@ -15,7 +15,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 
 | ファイル | 内容 |
 |---|---|
-| `references/tooling.md` | ツールチェーン、品質ツール、steiger・ls-lint・knip・Renovate の設定方針、CI |
+| `references/tooling.md` | ツールチェーン、品質ツール、steiger・命名規則・knip・Renovate の設定方針、CI |
 | `references/architecture.md` | FSD 2.1 の構成、Pages First の原則、import ルール、ルーティング、データ取得の置き場所 |
 | `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
 | `references/design-system.md` | トークン、レシピ、部品、Panda の strict 設定と lint |
@@ -38,9 +38,9 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | 環境変数 | t3-env（`@t3-oss/env-core`）+ Valibot |
 | 日付 | Temporal API + `temporal-polyfill` |
 | i18n | Paraglide JS |
-| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ カテゴリ（correctness / suspicious / perf / pedantic）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `eslint-plugin-no-comment-slop` |
+| Lint | Oxlint: `@cloudflare/oxlint-config`（React 向けルールは除外）+ カテゴリ（correctness / suspicious / perf / pedantic）+ `eslint-plugin-solid`（v2）+ jsx-a11y + `@pandacss/eslint-plugin` + `eslint-plugin-no-comment-slop` + `eslint-plugin-check-file` |
 | Format | Oxfmt（Vite+ の `fmt`） |
-| 構成チェック | steiger、ls-lint、knip |
+| 構成チェック | steiger、knip、`eslint-plugin-check-file`（命名規則） |
 | テスト | Vitest（unit + Storybook のブラウザモード）、fast-check、Stryker |
 | API モック | MSW |
 | その他 | size-limit、Renovate、GitHub Actions |
@@ -96,8 +96,8 @@ pnpm dev / build / lint / format / typecheck
 pnpm test            # unit + storybook
 pnpm test:coverage
 pnpm test:mutation   # stryker（差分）
-pnpm knip / ls-lint / steiger / size / storybook
-pnpm check           # lint / format チェック / typecheck / test / knip / ls-lint / steiger
+pnpm knip / steiger / size / storybook
+pnpm check           # lint（命名規則を含む） / format チェック / typecheck / test / knip / steiger
 ```
 
 完了条件:

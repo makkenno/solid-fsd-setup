@@ -26,7 +26,7 @@
   - search params とパスパラメータの Valibot スキーマ
   - loader の定義
 - 画面の実装はすべて `pages` に書く。
-- `src/app/routes/` だけは、TanStack Router の命名規則（`__root.tsx`、`$id.tsx` など）のため ls-lint の例外にする。
+- `src/app/routes/` だけは、TanStack Router の命名規則（`__root.tsx`、`$id.tsx` など）のため、命名規則（`eslint-plugin-check-file`）の対象から外す。
 
 ## データ取得の置き場所
 - TanStack Query の `QueryClient` と Provider は `app` レイヤーに置く。

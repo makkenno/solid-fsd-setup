@@ -8,7 +8,7 @@ Solid.js 2.0 + Feature-Sliced Design 2.1 + Panda CSS のフロントエンドプ
 - **ツールチェーン**: Vite+、mise（Node.js LTS）、pnpm
 - **スタイリング**: Panda CSS（strict 設定 + 公式 lint）によるデザインシステム
 - **ディレクトリ構成**: Feature-Sliced Design 2.1（Pages First）を steiger で強制
-- **品質**: Oxlint（@cloudflare/oxlint-config + eslint-plugin-solid）、Oxfmt、eslint-plugin-no-comment-slop、knip、ls-lint（kebab-case）、size-limit、Renovate
+- **品質**: Oxlint（@cloudflare/oxlint-config + eslint-plugin-solid）、Oxfmt、eslint-plugin-no-comment-slop、eslint-plugin-check-file（kebab-case）、knip、size-limit、Renovate
 - **型安全**: Valibot（境界では `unknown` で受けて parse、branded type）、t3-env
 - **日付 / i18n**: Temporal API、Paraglide JS
 - **テスト**: Vitest、Storybook（play 関数を Vitest で実行）、MSW、fast-check（PBT）、Stryker（Mutation Testing）

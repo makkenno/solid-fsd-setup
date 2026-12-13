@@ -27,7 +27,7 @@
 | Format | Oxfmt（Vite+ の `fmt`） | |
 | デザインシステムの lint | `@pandacss/eslint-plugin`（Oxlint 用の入口） | `references/design-system.md` を参照 |
 | 未使用コードと依存 | knip | 未使用の export・ファイル・依存を検出する |
-| 命名規則 | ls-lint | ディレクトリとファイル名を kebab-case に限定する |
+| 命名規則 | `eslint-plugin-check-file`（Oxlint の `jsPlugins`） | ディレクトリとファイル名を kebab-case に限定する。下の「命名規則」を参照 |
 | FSD 準拠 | steiger + `@feature-sliced/steiger-plugin` | 下の「steiger」を参照 |
 | バンドルサイズ | size-limit | 上限を決めて CI でチェックする（初期値は初回ビルドの値 +10% 程度） |
 | 依存の更新 | Renovate | 下の「依存関係の安全性」を参照 |
@@ -50,7 +50,8 @@
 5. **アクセシビリティ:** Oxlint の `jsx-a11y` プラグインを有効にする（Solid の JSX で誤検知するルールがあれば個別に無効にする）。
 6. **デザインシステム:** `@pandacss/eslint-plugin/oxlint`（`references/design-system.md` を参照）。
 7. **コメントの AI slop:** `eslint-plugin-no-comment-slop` を `jsPlugins` に追加する。
-8. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
+8. **命名規則:** `eslint-plugin-check-file`（下の「命名規則」を参照）。
+9. **プロジェクト固有のルール:** 下の「Oxlint で追加するルール」。
 
 土台のルールで、この構成の方針と衝突するもの、Solid で誤検知するものは、無効にする理由を設定ファイルにコメントで残す。
 
@@ -66,6 +67,11 @@
 - `Date` の使用を禁止する（外部ライブラリとのやり取りに必要な境界だけ例外）。
 - `import.meta.env` の直接参照を禁止する（`src/shared/config/env.ts` だけ例外）。
 - headless UI ライブラリを `shared/ui` の外から import することを禁止する（`no-restricted-imports`）。
+- `style` カテゴリはまとめて有効にせず、次のルールだけ個別に有効にする。
+  - `no-nested-ternary`: 三項演算子の入れ子を禁止する
+  - `typescript/consistent-type-definitions`: 型の定義を `type` にそろえる（Valibot の `InferOutput` などと書き方をそろえるため）
+  - `typescript/array-type`: 配列の型の書き方をそろえる
+  - `prefer-template`: 文字列の連結の代わりにテンプレートリテラルを使わせる
 
 ### steiger
 - recommended 設定に加えて、**`import-locality` と `no-wildcard-exports` を有効にする**。
@@ -74,14 +80,17 @@
 - `no-cross-imports` と `no-higher-level-imports` は有効にしない。`forbidden-imports` と内容が重なり、同じ違反が二重に報告されるため。
 - steiger はベータ版なので、インストールしたバージョンで初期状態で無効になっているルールの一覧を確認し、上の方針と違いがあれば報告する。
 
-### ls-lint の例外
-例外は最小限にし、設定ファイル内で理由をコメントする。想定される例外は次のとおり。
-- `README.md`、`AGENTS.md`、`CLAUDE.md`、各種設定ファイル
-- `.test.tsx`、`.stories.tsx` のような複合拡張子
-- TanStack Router のルートファイル（`__root.tsx`、`$id.tsx` など）。**`src/app/routes/` の中だけ**許可する
+### 命名規則（`eslint-plugin-check-file`）
+ディレクトリとファイル名の kebab-case を、Oxlint の JS プラグインとして強制する（ls-lint は使わない）。
+- `check-file/folder-naming-convention`: `src/**/` のディレクトリ名を `KEBAB_CASE` にする。
+- `check-file/filename-naming-convention`: `src/**/*.{ts,tsx}` のファイル名を `KEBAB_CASE` にする。`ignoreMiddleExtensions` を有効にして、`.test.tsx`、`.stories.tsx` のような複合拡張子を許可する。
+- 例外は最小限にし、設定ファイル内で理由をコメントする。
+  - TanStack Router のルートファイル（`__root.tsx`、`$id.tsx` など）があるため、**`src/app/routes/` の中だけ**対象から外す。
+- Oxlint の `unicorn/filename-case` は使わない（ディレクトリ名をチェックできず、上のルールと重複するため）。
+- 制約: lint は TS/TSX ファイルを起点に動くため、コード以外のファイル（画像、フォント、翻訳ファイル、Markdown）と、それしか入っていないディレクトリの名前はチェックされない。アセットを置くときは、手作業で kebab-case にそろえる。
 
 ### 自動生成物の除外
-自動生成物は、すべてのツール（lint、fmt、knip、ls-lint、steiger、カバレッジ）の対象から外す。
+自動生成物は、すべてのツール（lint、fmt、knip、steiger、カバレッジ）の対象から外す。
 例: Panda の `styled-system/`、Paraglide の生成コード、TanStack Router の `routeTree.gen.ts`、`coverage/`、`storybook-static/`、`reports/`（Stryker）
 
 ## 依存関係の安全性
