@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デザインの土台を選ぶ</title>
+<meta name="claude:search" content="UIデザインの土台を、決めるべき順番に1つずつ選んでいくツールです。雰囲気、書体、本文の大きさ、文字のスケール、余白、メインの色、グレー、角丸、影を見比べながら選ぶと、右側のサンプル画面に反映されます。最後に、選んだ結果をJSONとPanda CSSのpresetのコードとして書き出します。デザイントークンのジェネレーター、スタイルガイドのウィザード。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;700&family=M+PLUS+1p:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ededed);--sub:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#383838);--soft:light-dark(#f3f3f1,#1d1d1d);--sel:light-dark(#141414,#ededed)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+pre{overflow-x:auto;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding:20px max(4vw,16px) 12px;border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(24px,3vw,32px);line-height:1.2}
+.top p{color:var(--sub);font-size:15px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.steps button{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;font-size:14px;min-height:36px;cursor:pointer;white-space:nowrap}
+.steps button[aria-current=step]{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.steps button.done{border-color:var(--sel)}
+</style>
+<header class="top">
+  <h1>デザインの土台を選ぶ</h1>
+  <p>決める順番に、1つずつ選んでいきます。右のサンプル画面にすぐ反映されます。</p>
+</header>
+<nav class="steps" id="steps" aria-label="ステップ"></nav>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.main{padding:24px max(4vw,16px) 40px}
+.main h2{font-size:clamp(22px,2.4vw,28px);line-height:1.3}
+.why{color:var(--sub);margin-top:6px;max-width:60ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:20px}
+.opt{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--sub)}
+.opt[aria-pressed=true]{border:2px solid var(--sel);padding:13px}
+.opt b{font-size:16px}
+.opt small{color:var(--sub);font-size:13px;line-height:1.5}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--sel);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:2px}
+.warn{color:light-dark(#b42318,#ff8a80);font-size:13px}
+.nav{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{border:1px solid var(--sel);background:none;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:700}
+.btn.pri{background:var(--sel);color:var(--bg)}
+.tosample{display:none;align-self:center;color:var(--sub);font-size:14px}
+@media(max-width:900px){.tosample{display:inline}}
+.sub2{font-size:15px;font-weight:700;margin-top:28px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line);cursor:pointer}
+.sw[aria-pressed=true]{outline:3px solid var(--sel)}
+.ramp{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-radius:8px;overflow:hidden;margin-top:14px}
+.ramp span{height:40px;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.checks{margin:14px 0 0;padding:0;list-style:none;font-size:14px;display:grid;gap:4px}
+.ok::before{content:"✓ ";font-weight:700}
+.ng::before{content:"! ";font-weight:700}
+.ng{color:light-dark(#b42318,#ff8a80)}
+.code{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.code pre{padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:340px}
+.code .btn{position:absolute;top:8px;right:8px;background:var(--bg);min-height:36px;padding:6px 12px;font-size:13px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font:14px/1.5 ui-monospace,Menlo,monospace}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;margin-top:16px;font-size:15px;align-items:baseline}
+.sum dt{color:var(--sub)}.sum dd{margin:0}
+.sum button{border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
+input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+</style>
+<div class="wrap">
+<main class="main" id="main" aria-live="polite"></main>
+
+<style>
+.pvw{position:sticky;top:0;padding:24px max(4vw,16px) 40px;background:var(--soft);min-height:100%}
+@media(max-width:900px){.pvw{position:static}}
+.pvw>p{font-size:13px;color:var(--sub);margin-bottom:10px}
+#pv{--r-c:8px;--r-card:12px;--r-badge:999px;font-family:var(--f);color:var(--fg);background:var(--canvas);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+#pv *{font-family:inherit}
+.pv-bar{display:flex;align-items:center;gap:10px;padding:var(--in-sm) var(--in-md);background:var(--surface);border-bottom:1px solid var(--bd)}
+.pv-dot{width:22px;height:22px;border-radius:var(--r-badge);background:var(--ac)}
+.pv-bar b{font-size:var(--t-sm);font-weight:700}
+.pv-body{padding:var(--in-md);display:grid;gap:var(--g-lg)}
+.pv-h1{font-size:var(--t-2xl);line-height:1.4;font-weight:700}
+.pv-muted{color:var(--mut);font-size:var(--t-sm);line-height:1.6}
+.pv-card{background:var(--surface);border:var(--card-bd);box-shadow:var(--sh);border-radius:var(--r-card);padding:var(--in-md);display:grid;gap:var(--g-sm)}
+.pv-badge{justify-self:start;background:var(--ac-sub);color:var(--ac-sub-fg);font-size:var(--t-sm);font-weight:700;border-radius:var(--r-badge);padding:2px 10px}
+.pv-h3{font-size:var(--t-lg);line-height:1.4;font-weight:700}
+.pv-p{font-size:var(--t-md);line-height:var(--lh)}
+.pv-row{display:flex;flex-wrap:wrap;gap:var(--g-sm);margin-top:4px}
+.pv-b1,.pv-b2{font-size:var(--t-md);font-weight:700;min-height:var(--ctl);padding:0 18px;border-radius:var(--r-c);cursor:default}
+.pv-b1{background:var(--ac);color:var(--ac-fg);border:1px solid var(--ac)}
+.pv-b2{background:var(--surface);color:var(--fg);border:1px solid var(--bd-strong)}
+.pv-lab{display:grid;gap:6px;font-size:var(--t-sm);font-weight:700}
+.pv-in{min-height:var(--ctl);border:1px solid var(--bd-strong);border-radius:var(--r-c);padding:0 12px;font-size:16px;background:var(--surface);color:var(--fg);font-weight:400}
+.pv-list{list-style:none;margin:0;padding:0;background:var(--surface);border:var(--card-bd);box-shadow:var(--sh);border-radius:var(--r-card)}
+.pv-list li{display:flex;justify-content:space-between;gap:12px;padding:var(--in-sm) var(--in-md);border-top:1px solid var(--bd);font-size:var(--t-md);line-height:var(--lh)}
+.pv-list li:first-child{border-top:0}
+.pv-num{font-variant-numeric:tabular-nums;color:var(--mut)}
+.pv-link{color:var(--ac-text);font-size:var(--t-md);text-decoration:underline;text-underline-offset:3px}
+</style>
+<aside class="pvw" id="sample" aria-label="サンプル画面">
+  <p>サンプル画面（表示している内容はサンプルです）</p>
+  <div id="pv">
+    <div class="pv-bar"><span class="pv-dot"></span><b>学習ノート</b></div>
+    <div class="pv-body">
+      <div>
+        <h3 class="pv-h1">今日の復習</h3>
+        <p class="pv-muted">12 枚のカードが復習の時期です。2026年12月13日</p>
+      </div>
+      <div class="pv-card">
+        <span class="pv-badge">期限は今日</span>
+        <h3 class="pv-h3">英単語 基礎</h3>
+        <p class="pv-p">前回の正答率は 82%。間違えた 3 枚から始めます。短い時間でも、毎日続けると定着しやすくなります。</p>
+        <div class="pv-row"><button class="pv-b1" type="button" tabindex="-1">復習を始める</button><button class="pv-b2" type="button" tabindex="-1">あとで</button></div>
+      </div>
+      <label class="pv-lab">カードを検索<input class="pv-in" placeholder="単語や意味で検索" tabindex="-1"></label>
+      <ul class="pv-list">
+        <li><span>日本史 年号</span><span class="pv-num">24 枚</span></li>
+        <li><span>化学 元素記号</span><span class="pv-num">118 枚</span></li>
+        <li><span>英熟語 応用</span><span class="pv-num">7 枚</span></li>
+      </ul>
+      <a class="pv-link" href="#main" tabindex="-1">すべての教材を見る</a>
+    </div>
+  </div>
+</aside>
+</div>
+
+<script>
+{
+const KEY = "design-picker-v1";
+
+const FONTS = [
+  { id: "noto", t: "Noto Sans JP", css: "'Noto Sans JP', system-ui, sans-serif", d: "癖が少なく、どんな雰囲気にも合う標準的なゴシック" },
+  { id: "bizud", t: "BIZ UDPゴシック", css: "'BIZ UDPGothic', 'Noto Sans JP', sans-serif", d: "ユニバーサルデザイン書体。読み間違えにくい" },
+  { id: "zen", t: "Zen Kaku Gothic New", css: "'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif", d: "ふところが広く、やわらかい印象" },
+  { id: "mplus", t: "M PLUS 1p", css: "'M PLUS 1p', 'Noto Sans JP', sans-serif", d: "丸みがあり、親しみやすい" },
+  { id: "plex", t: "IBM Plex Sans JP", css: "'IBM Plex Sans JP', 'Noto Sans JP', sans-serif", d: "硬質で、道具のような精密さ" },
+  { id: "system", t: "システムフォント", css: "system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif", d: "読み込みが不要で速い。OS ごとに見た目が変わる" },
+];
+const MOODS = [
+  { id: "calm", t: "落ち着いた・信頼", d: "業務や学習など、長く使う道具に", rec: { font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool", radius: "subtle", elev: "border" } },
+  { id: "friendly", t: "親しみ・やわらか", d: "初めての人にも、こわくない印象に", rec: { font: "zen", body: "17-1.8", scale: "1.25", density: "spacious", key: "#0f7c80", neutral: "warm", radius: "soft", elev: "both" } },
+  { id: "precise", t: "精密・道具的", d: "情報が多い管理画面や開発者向けに", rec: { font: "plex", body: "16-1.6", scale: "1.125", density: "compact", key: "#2c3e91", neutral: "neutral", radius: "sharp", elev: "border" } },
+  { id: "bright", t: "明快・元気", d: "楽しさや勢いを伝えたいサービスに", rec: { font: "mplus", body: "17-1.7", scale: "1.25", density: "comfortable", key: "#d9482b", neutral: "warm", radius: "round", elev: "both" } },
+];
+const PAIRS = [
+  { id: "density", q: "情報の量とゆとり", a: { v: "dense", t: "情報量", d: "一画面に多く見せ、一覧しやすくする" }, b: { v: "calm", t: "ゆとり", d: "余白を広く取り、一度に見せるものを絞る" } },
+  { id: "defaults", q: "自由度と既定値", a: { v: "flexible", t: "自由度", d: "選択肢や設定を多く見せる" }, b: { v: "defaults", t: "良い既定値", d: "迷わないよう、おすすめを先に決めておく" } },
+  { id: "novelty", q: "独自性となじみ深さ", a: { v: "unique", t: "独自性", d: "記憶に残る見た目や動きを選ぶ" }, b: { v: "familiar", t: "なじみ深さ", d: "よくある形を選び、学ばずに使えるようにする" } },
+];
+const TIEBREAKS = [
+  { id: "a11y", t: "よりアクセシブルなもの", d: "迷ったら、より多くの人が使えるほうを選ぶ" },
+  { id: "simple", t: "より単純なもの", d: "迷ったら、要素や手順が少ないほうを選ぶ" },
+  { id: "fast", t: "より早く終わるもの", d: "迷ったら、目的を早く達成できるほうを選ぶ" },
+];
+const BODIES = [
+  { id: "16-1.5", size: 16, lh: 1.5, t: "16px・行間 1.5", d: "詰まり気味。情報が多い画面向け" },
+  { id: "16-1.6", size: 16, lh: 1.6, t: "16px・行間 1.6", d: "コンパクトで読みやすさも保つ" },
+  { id: "16-1.7", size: 16, lh: 1.7, t: "16px・行間 1.7", d: "Web で一般的な本文" },
+  { id: "17-1.7", size: 17, lh: 1.7, t: "17px・行間 1.7", d: "デジタル庁の標準の本文", dads: true },
+  { id: "17-1.8", size: 17, lh: 1.8, t: "17px・行間 1.8", d: "ゆったり。読み物に向く" },
+  { id: "18-1.8", size: 18, lh: 1.8, t: "18px・行間 1.8", d: "大きめ。年配の利用者が多いとき" },
+];
+const SCALES = [
+  { id: "1.125", r: 1.125, t: "穏やか（1.125 倍）", d: "見出しの差が小さい。情報が多い画面に" },
+  { id: "1.2", r: 1.2, t: "標準（1.2 倍）", d: "日本語で扱いやすい差" },
+  { id: "1.25", r: 1.25, t: "はっきり（1.25 倍）", d: "見出しが目立つ" },
+  { id: "1.333", r: 1.333, t: "劇的（1.333 倍）", d: "大きな見出し。読み物や紹介ページ向け" },
+];
+const DENSITIES = [
+  { id: "compact", t: "詰める", d: "一覧性が高い。管理画面向け", insetSm: 8, insetMd: 12, gapSm: 8, gapMd: 12, gapLg: 20, ctl: 40 },
+  { id: "comfortable", t: "標準", d: "多くの画面でちょうどよい", insetSm: 12, insetMd: 16, gapSm: 8, gapMd: 16, gapLg: 24, ctl: 44 },
+  { id: "spacious", t: "ゆったり", d: "落ち着いて読める。見せる情報が少ない画面向け", insetSm: 16, insetMd: 24, gapSm: 12, gapMd: 24, gapLg: 40, ctl: 48 },
+];
+const KEYS = [
+  { hex: "#2457d6", t: "青" }, { hex: "#2c3e91", t: "藍" }, { hex: "#0f7c80", t: "青緑" }, { hex: "#2e7d4f", t: "緑" },
+  { hex: "#6a4cc2", t: "紫" }, { hex: "#c2185b", t: "紅" }, { hex: "#d9482b", t: "朱" }, { hex: "#33363d", t: "墨" },
+];
+const NEUTRALS = [
+  { id: "neutral", t: "中立", d: "色味のない灰色", hue: 0, c: 0 },
+  { id: "cool", t: "冷たい", d: "わずかに青みがかった灰色。すっきりした印象", hue: 250, c: 0.012 },
+  { id: "warm", t: "暖かい", d: "わずかに黄みがかった灰色。やわらかい印象", hue: 75, c: 0.012 },
+  { id: "key", t: "メインの色に寄せる", d: "メインの色をほんの少し混ぜて、全体をなじませる", hue: null, c: 0.014 },
+];
+const RADII = [
+  { id: "sharp", t: "シャープ", d: "精密で硬い印象", sm: 2, md: 4, lg: 6, pill: false },
+  { id: "subtle", t: "控えめ", d: "落ち着いた標準", sm: 4, md: 6, lg: 8, pill: false },
+  { id: "standard", t: "標準", d: "現代的で、どこにでもなじむ", sm: 6, md: 8, lg: 12, pill: false },
+  { id: "soft", t: "やわらか", d: "親しみやすい", sm: 8, md: 12, lg: 16, pill: false },
+  { id: "round", t: "丸", d: "ボタンが丸い。元気で軽い印象", sm: 10, md: 16, lg: 24, pill: true },
+];
+const ELEVS = [
+  { id: "border", t: "枠線だけ", d: "平らで落ち着いた見た目。境目がはっきり見える", border: true, shadow: "none" },
+  { id: "both", t: "枠線と薄い影", d: "少し浮かせて、重なりを感じさせる", border: true, shadow: "0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06)" },
+  { id: "shadow", t: "影だけ", d: "やわらかいが、面の境目が見えにくい", border: false, shadow: "0 2px 10px rgb(0 0 0 / 0.12)", warn: "影だけでは面の境目のコントラストが足りず、見えにくい人がいます（デジタル庁の基準では、境目に枠線を引くことになっています）。" },
+];
+const STEPS = [
+  { id: "mood", t: "雰囲気" }, { id: "principles", t: "原則" }, { id: "font", t: "書体" }, { id: "body", t: "本文" },
+  { id: "scale", t: "見出し" }, { id: "density", t: "余白" }, { id: "key", t: "メインの色" }, { id: "neutral", t: "グレー" },
+  { id: "radius", t: "角丸" }, { id: "elev", t: "影と枠線" }, { id: "done", t: "確認と書き出し" },
+];
+
+const DEFAULTS = {
+  step: 0, mood: "calm",
+  pairs: { density: "calm", defaults: "defaults", novelty: "familiar" }, tiebreak: "a11y",
+  font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool",
+  radius: "subtle", elev: "border", visited: [0],
+};
+
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const load = () => {
+  const hot = window.claude?.hot?.data;
+  if (hot && typeof hot === "object" && hot.font) return { ...clone(DEFAULTS), ...hot };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (saved && typeof saved === "object") return { ...clone(DEFAULTS), ...saved, pairs: { ...DEFAULTS.pairs, ...(saved.pairs ?? {}) } };
+  } catch {}
+  return clone(DEFAULTS);
+};
+let s = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+window.claude?.hot?.snapshot?.(() => s);
+
+/* ---------- color math (OKLCH ⇄ sRGB) ---------- */
+const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const fromLin = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const rgbToHex = (rgb) => "#" + rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0")).join("");
+const rgbToOklch = (rgb) => {
+  const [r, g, b] = rgb.map(toLin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q;
+  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+};
+const oklchToLinRgb = (L, C, H) => {
+  const h = (H * Math.PI) / 180;
+  const A = C * Math.cos(h);
+  const B = C * Math.sin(h);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const q = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * q,
+  ];
+};
+const inGamut = (lin) => lin.every((c) => c >= -0.0001 && c <= 1.0001);
+const oklchToHex = (L, C, H) => {
+  let lo = 0;
+  let hi = C;
+  if (!inGamut(oklchToLinRgb(L, hi, H))) {
+    for (let i = 0; i < 24; i += 1) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(oklchToLinRgb(L, mid, H))) lo = mid; else hi = mid;
+    }
+    hi = lo;
+  }
+  return rgbToHex(oklchToLinRgb(L, hi, H).map((c) => fromLin(Math.min(1, Math.max(0, c)))));
+};
+const lum = (hex) => { const [r, g, b] = hexToRgb(hex).map(toLin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+const STEP_KEYS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
+const KEY_L = [0.975, 0.94, 0.885, 0.81, 0.72, 0.635, 0.555, 0.475, 0.395, 0.32, 0.25];
+const KEY_C = [0.12, 0.25, 0.45, 0.7, 0.9, 1, 1, 0.92, 0.8, 0.66, 0.55];
+const NEU_L = [0.985, 0.965, 0.925, 0.87, 0.72, 0.6, 0.5, 0.42, 0.33, 0.24, 0.17];
+
+const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+const keyRamp = (hex) => {
+  const [, c, h] = rgbToOklch(hexToRgb(hex));
+  return Object.fromEntries(STEP_KEYS.map((k, i) => [k, oklchToHex(KEY_L[i], c * KEY_C[i], h)]));
+};
+const neutralRamp = (n, keyHex) => {
+  const hue = n.hue ?? rgbToOklch(hexToRgb(keyHex))[2];
+  return Object.fromEntries(STEP_KEYS.map((k, i) => [k, oklchToHex(NEU_L[i], n.c * (0.6 + 0.4 * (i / 10)), hue)]));
+};
+const firstPassing = (ramp, keys, against, min) => keys.find((k) => contrast(ramp[k], against) >= min) ?? keys[keys.length - 1];
+
+/* ---------- resolve choices into tokens ---------- */
+const byId = (list, id) => list.find((x) => x.id === id) ?? list[0];
+const resolve = (st) => {
+  const keyHex = isHex(st.key) ? st.key.toLowerCase() : DEFAULTS.key;
+  const font = byId(FONTS, st.font);
+  const body = byId(BODIES, st.body);
+  const scale = byId(SCALES, st.scale);
+  const density = byId(DENSITIES, st.density);
+  const neutral = byId(NEUTRALS, st.neutral);
+  const radius = byId(RADII, st.radius);
+  const elev = byId(ELEVS, st.elev);
+  const accent = keyRamp(keyHex);
+  const gray = neutralRamp(neutral, keyHex);
+  const white = "#ffffff";
+  // Start from the step closest to the chosen color, so a dark key color stays dark.
+  const keyL = rgbToOklch(hexToRgb(keyHex))[0];
+  const closest = KEY_L.reduce((best, l, i) => (Math.abs(l - keyL) < Math.abs(KEY_L[best] - keyL) ? i : best), 0);
+  const acStep = firstPassing(accent, STEP_KEYS.slice(Math.max(5, closest), 10), white, 4.5);
+  const acHover = STEP_KEYS[Math.min(STEP_KEYS.indexOf(acStep) + 1, 10)];
+  const acSubFg = firstPassing(accent, ["700", "800", "900", "950"], accent["100"], 4.5);
+  const acText = firstPassing(accent, ["600", "700", "800", "900"], white, 4.5);
+  const mutStep = firstPassing(gray, ["500", "600", "700", "800"], gray["50"], 4.5);
+  const strongStep = firstPassing(gray, ["400", "500", "600", "700"], white, 3);
+  const r = scale.r;
+  const px = (n) => Math.round(body.size * r ** n);
+  const sizes = { sm: Math.max(14, Math.round(body.size / r)), md: body.size, lg: px(1), xl: px(2), "2xl": px(3), "3xl": px(4) };
+  return {
+    keyHex, font, body, scale, density, neutral, radius, elev, accent, gray, sizes,
+    steps: { acStep, acHover, acSubFg, acText, mutStep, strongStep },
+    sem: {
+      canvas: gray["50"], surface: white, muted: gray["100"], fg: gray["900"], mut: gray[mutStep],
+      bd: gray["200"], bdStrong: gray[strongStep], ac: accent[acStep], acHover: accent[acHover], acFg: white,
+      acSub: accent["100"], acSubFg: accent[acSubFg], acText: accent[acText],
+    },
+  };
+};
+
+/* ---------- preview ---------- */
+const pv = document.getElementById("pv");
+const applyPreview = () => {
+  const t = resolve(s);
+  const set = (k, v) => pv.style.setProperty(k, v);
+  set("--f", t.font.css);
+  set("--lh", String(t.body.lh));
+  for (const [k, v] of Object.entries(t.sizes)) set(`--t-${k}`, `${v}px`);
+  set("--canvas", t.sem.canvas); set("--surface", t.sem.surface); set("--fg", t.sem.fg); set("--mut", t.sem.mut);
+  set("--bd", t.sem.bd); set("--bd-strong", t.sem.bdStrong); set("--ac", t.sem.ac); set("--ac-fg", t.sem.acFg);
+  set("--ac-sub", t.sem.acSub); set("--ac-sub-fg", t.sem.acSubFg); set("--ac-text", t.sem.acText);
+  set("--in-sm", `${t.density.insetSm}px`); set("--in-md", `${t.density.insetMd}px`);
+  set("--g-sm", `${t.density.gapSm}px`); set("--g-md", `${t.density.gapMd}px`); set("--g-lg", `${t.density.gapLg}px`);
+  set("--ctl", `${t.density.ctl}px`);
+  set("--r-c", t.radius.pill ? "999px" : `${t.radius.md}px`); set("--r-card", `${t.radius.lg}px`);
+  set("--r-badge", t.radius.pill ? "999px" : `${t.radius.sm}px`);
+  set("--card-bd", t.elev.border ? `1px solid ${t.sem.bd}` : "1px solid transparent");
+  set("--sh", t.elev.shadow);
+};
+
+/* ---------- small card previews ---------- */
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const recOf = () => byId(MOODS, s.mood).rec;
+const opt = (pressed, inner, label, sub, tags = []) =>
+  `<button type="button" class="opt" aria-pressed="${pressed}">${inner}<span><b>${esc(label)}</b>${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</span><small>${esc(sub)}</small></button>`;
+const mini = (t, extra = "") => {
+  const st = t.sem;
+  return `<span style="display:grid;gap:8px;padding:12px;border-radius:8px;background:${st.canvas};color:${st.fg};font-family:${esc(t.font.css)};${extra}">`;
+};
+
+const views = {
+  mood() {
+    return `<h2>どんな雰囲気にしますか？</h2><p class="why">ここで選んだ雰囲気をもとに、以降のステップで「おすすめ」を出します。あとからすべて変えられます。</p>
+    <div class="opts">${MOODS.map((m) => {
+      const t = resolve({ ...s, ...m.rec });
+      const inner = `${mini(t)}<span style="font-size:20px;font-weight:700;line-height:1.3">今日の復習</span><span style="font-size:13px;line-height:1.6;color:${t.sem.mut}">12 枚のカードが待っています</span><span style="justify-self:start;background:${t.sem.ac};color:#fff;font-size:13px;font-weight:700;padding:6px 14px;border-radius:${t.radius.pill ? 999 : t.radius.md}px">始める</span></span>`;
+      return opt(s.mood === m.id, inner, m.t, m.d);
+    }).join("")}</div>`;
+  },
+  principles() {
+    const pairHtml = PAIRS.map((p) => `<p class="sub2">${esc(p.q)}：どちらを優先しますか？</p><div class="opts" data-pair="${p.id}">${[p.a, p.b].map((o) => {
+      const dense = o.v === "dense";
+      const inner = p.id === "density" ? `<span style="display:grid;gap:${dense ? 4 : 12}px">${Array.from({ length: dense ? 5 : 3 }, () => `<span style="height:${dense ? 10 : 16}px;border-radius:4px;background:var(--line)"></span>`).join("")}</span>` : "";
+      return opt(s.pairs[p.id] === o.v, inner, `${o.t}を優先`, o.d);
+    }).join("")}</div>`).join("");
+    return `<h2>判断の軸（デザイン原則の下書き）</h2><p class="why">迷ったときの決め手になるものです。3 つのトレードオフでどちらを取るかと、最後の決め手を選びます。選んだ内容は、最後に原則の下書きとして書き出されます。</p>
+    ${pairHtml}
+    <p class="sub2">それでも迷ったときの、最後の決め手</p><div class="opts" data-tie>${TIEBREAKS.map((x) => opt(s.tiebreak === x.id, "", x.t, x.d, x.id === "a11y" ? ["おすすめ"] : [])).join("")}</div>`;
+  },
+  font() {
+    const rec = recOf().font;
+    return `<h2>書体はどれにしますか？</h2><p class="why">文字は画面の大部分を占めるので、雰囲気をいちばん左右します。見出し・本文・数字の見え方を比べてください。</p>
+    <div class="opts">${FONTS.map((f) => {
+      const inner = `<span style="display:grid;gap:6px;font-family:${esc(f.css)}"><span style="font-size:22px;font-weight:700;line-height:1.3">今日の復習を始める</span><span style="font-size:15px;line-height:1.7">間違えた 3 枚から始めます。短い時間でも毎日続けましょう。</span><span style="font-size:15px;font-variant-numeric:tabular-nums">2026年12月13日　¥12,800　82%</span></span>`;
+      return opt(s.font === f.id, inner, f.t, f.d, f.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
+  body() {
+    const rec = recOf().body;
+    const font = byId(FONTS, s.font).css;
+    return `<h2>本文の大きさと行の高さは？</h2><p class="why">本文は余白や部品の高さの基準になります。日本語は行の高さを広めにすると読みやすくなります（文字サイズの 150% 以上が目安）。</p>
+    <div class="opts">${BODIES.map((b) => {
+      const inner = `<span style="font-family:${esc(font)};font-size:${b.size}px;line-height:${b.lh}">前回の正答率は 82%。間違えた 3 枚から始めます。短い時間でも、毎日続けると定着しやすくなります。</span>`;
+      const tags = [b.id === rec ? "おすすめ" : "", b.dads ? "デジタル庁の標準" : ""].filter(Boolean);
+      return opt(s.body === b.id, inner, b.t, b.d, tags);
+    }).join("")}</div>`;
+  },
+  scale() {
+    const rec = recOf().scale;
+    return `<h2>見出しの大きさの段階は？</h2><p class="why">本文の大きさに一定の倍率をかけて、見出しの段階を作ります。倍率が大きいほど、見出しが強く目立ちます。</p>
+    <div class="opts">${SCALES.map((sc) => {
+      const t = resolve({ ...s, scale: sc.id });
+      const inner = `<span style="display:grid;gap:2px;font-family:${esc(t.font.css)};font-weight:700;line-height:1.35">${["3xl", "2xl", "xl", "lg"].map((k) => `<span style="font-size:${t.sizes[k]}px">見出し ${t.sizes[k]}px</span>`).join("")}<span style="font-size:${t.sizes.md}px;font-weight:400">本文 ${t.sizes.md}px</span></span>`;
+      return opt(s.scale === sc.id, inner, sc.t, sc.d, sc.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
+  density() {
+    const rec = recOf().density;
+    return `<h2>余白はどれくらい取りますか？</h2><p class="why">余白は 4px を単位にした段階から選びます。ここでは、部品の内側の余白・部品どうしの間隔・ボタンの高さの組み合わせを選びます。</p>
+    <div class="opts">${DENSITIES.map((d) => {
+      const t = resolve({ ...s, density: d.id });
+      const row = `<span style="display:flex;justify-content:space-between;padding:${d.insetSm}px ${d.insetMd}px;border-top:1px solid ${t.sem.bd};font-size:14px">化学 元素記号<span style="color:${t.sem.mut}">118 枚</span></span>`;
+      const inner = `<span style="display:grid;background:#fff;border:1px solid ${t.sem.bd};border-radius:8px;color:${t.sem.fg};font-family:${esc(t.font.css)}">${row.replace(`border-top:1px solid ${t.sem.bd};`, "")}${row}${row}</span><span style="display:flex;gap:${d.gapSm}px"><span style="height:${d.ctl}px;flex:1;border-radius:6px;background:${t.sem.ac}"></span><span style="height:${d.ctl}px;flex:1;border-radius:6px;border:1px solid ${t.sem.bdStrong}"></span></span>`;
+      return opt(s.density === d.id, inner, d.t, `${d.d}。ボタンの高さ ${d.ctl}px`, d.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
+  key() {
+    const t = resolve(s);
+    const rec = recOf().key;
+    const ramp = STEP_KEYS.map((k) => `<span style="background:${t.accent[k]};color:${contrast(t.accent[k], "#ffffff") >= 4.5 ? "#fff" : "#111"}">${k}</span>`).join("");
+    const checks = [
+      [contrast(t.sem.ac, "#ffffff"), 4.5, `ボタンの文字（白）とメインの色 ${t.steps.acStep}`],
+      [contrast(t.sem.acText, "#ffffff"), 4.5, `リンクの文字（${t.steps.acText}）と白い背景`],
+      [contrast(t.sem.acSubFg, t.sem.acSub), 4.5, `バッジの文字（${t.steps.acSubFg}）と薄い背景（100）`],
+    ];
+    return `<h2>メインの色は？</h2><p class="why">ボタンやリンクなど、操作できるものに使う色です。選んだ色から、明るさのそろった 11 段階を OKLCH で作り、白い文字が読める段階を自動で選びます。</p>
+    <div class="row" role="group" aria-label="色の候補">${KEYS.map((k) => `<button type="button" class="sw" data-key="${k.hex}" aria-pressed="${s.key.toLowerCase() === k.hex}" style="background:${k.hex}" aria-label="${esc(k.t)}" title="${esc(k.t)}${k.hex === rec ? "（おすすめ）" : ""}"></button>`).join("")}
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px">自由に選ぶ<input type="color" id="keypick" value="${t.keyHex}"></label></div>
+    <p style="margin-top:10px;font-size:14px;color:var(--sub)">選択中：${esc(t.keyHex)}${t.keyHex === rec ? "（この雰囲気のおすすめ）" : ""}</p>
+    <div class="ramp" aria-hidden="true">${ramp}</div>
+    <ul class="checks">${checks.map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：コントラスト比 ${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>`;
+  },
+  neutral() {
+    const rec = recOf().neutral;
+    return `<h2>グレーの色味は？</h2><p class="why">背景・文字・枠線に使う灰色です。ほんの少し色味を混ぜると、画面全体の印象が整います。</p>
+    <div class="opts">${NEUTRALS.map((n) => {
+      const t = resolve({ ...s, neutral: n.id });
+      const inner = `${mini(t)}<span style="display:grid;grid-template-columns:repeat(6,1fr);gap:2px">${["50", "200", "400", "600", "800", "950"].map((k) => `<span style="height:22px;border-radius:3px;background:${t.gray[k]}"></span>`).join("")}</span><span style="background:#fff;border:1px solid ${t.sem.bd};border-radius:6px;padding:8px 10px;font-size:14px">英単語 基礎<span style="display:block;font-size:12px;color:${t.sem.mut}">最終学習：昨日</span></span></span>`;
+      return opt(s.neutral === n.id, inner, n.t, n.d, n.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
+  radius() {
+    const rec = recOf().radius;
+    return `<h2>角の丸みは？</h2><p class="why">ボタン・入力欄・カードの角丸をまとめて決めます。入れ子になる部品ほど、外側を大きくしています。</p>
+    <div class="opts">${RADII.map((r) => {
+      const t = resolve({ ...s, radius: r.id });
+      const inner = `<span style="display:grid;gap:8px;padding:12px;background:${t.sem.canvas};border-radius:8px"><span style="background:#fff;border:1px solid ${t.sem.bd};border-radius:${r.lg}px;padding:10px;display:grid;gap:8px"><span style="height:36px;border:1px solid ${t.sem.bdStrong};border-radius:${r.pill ? 999 : r.md}px"></span><span style="height:36px;background:${t.sem.ac};border-radius:${r.pill ? 999 : r.md}px"></span></span></span>`;
+      return opt(s.radius === r.id, inner, r.t, `${r.d}（${r.sm} / ${r.md} / ${r.lg}px）`, r.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
+  elev() {
+    const rec = recOf().elev;
+    return `<h2>面の重なりをどう見せますか？</h2><p class="why">カードやメニューなど、背景から浮いた面の見せ方です。</p>
+    <div class="opts">${ELEVS.map((e) => {
+      const t = resolve({ ...s, elev: e.id });
+      const inner = `<span style="display:grid;gap:10px;padding:14px;background:${t.sem.canvas};border-radius:8px">${[0, 1].map(() => `<span style="height:44px;background:#fff;border-radius:${t.radius.lg}px;border:${e.border ? `1px solid ${t.sem.bd}` : "1px solid transparent"};box-shadow:${e.shadow}"></span>`).join("")}</span>${e.warn ? `<span class="warn">${esc(e.warn)}</span>` : ""}`;
+      return opt(s.elev === e.id, inner, e.t, e.d, e.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
+  done() {
+    const t = resolve(s);
+    const rows = [
+      ["雰囲気", byId(MOODS, s.mood).t, 0], ["原則", PAIRS.map((p) => (s.pairs[p.id] === p.a.v ? p.a.t : p.b.t)).join("・"), 1],
+      ["書体", t.font.t, 2], ["本文", t.body.t, 3], ["見出し", t.scale.t, 4], ["余白", t.density.t, 5],
+      ["メインの色", t.keyHex, 6], ["グレー", t.neutral.t, 7], ["角丸", t.radius.t, 8], ["影と枠線", t.elev.t, 9],
+    ];
+    const checks = [
+      [contrast(t.sem.fg, t.sem.canvas), 4.5, "本文の文字と背景"], [contrast(t.sem.mut, t.sem.canvas), 4.5, "補足の文字と背景"],
+      [contrast(t.sem.ac, "#ffffff"), 4.5, "ボタンの文字とメインの色"], [contrast(t.sem.acText, "#ffffff"), 4.5, "リンクの文字と白い背景"],
+      [contrast(t.sem.bdStrong, "#ffffff"), 3, "入力欄の枠線と白い背景（UI 部品の境目）"],
+    ];
+    return `<h2>確認と書き出し</h2><p class="why">右のサンプル画面で全体を確認してください。気になる項目は「直す」から戻れます。決まったら、下の JSON を AI に渡すか、preset のコードを使ってください。</p>
+    <dl class="sum">${rows.map(([k, v, i]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd><dd><button type="button" data-go="${i}">直す</button></dd>`).join("")}</dl>
+    <ul class="checks">${checks.map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>
+    <p class="sub2">1. 選んだ結果（JSON）</p><p class="why">AI に渡すときはこれをコピーします。あとで見直すときは、下の「読み込む」に貼り付けます。</p>
+    <div class="code"><button type="button" class="btn" data-copy="json">コピー</button><pre id="out-json"></pre></div>
+    <p class="sub2">2. Panda CSS の preset</p><p class="why">preset のひな形です。<code>references/design-system.md</code> の構成に合わせて置き場所を決めてください。</p>
+    <div class="code"><button type="button" class="btn" data-copy="preset">コピー</button><pre id="out-preset"></pre></div>
+    <p class="sub2">3. デザイン原則の下書き</p><p class="why"><code>docs/design-principles.md</code> の出発点です。理由と例は、自分たちの言葉で書き足してください。</p>
+    <div class="code"><button type="button" class="btn" data-copy="principles">コピー</button><pre id="out-principles"></pre></div>
+    <p class="sub2">以前の JSON を読み込む</p>
+    <textarea id="import" aria-label="JSON を貼り付け" placeholder='{"choices": { ... } }'></textarea>
+    <div class="row"><button type="button" class="btn" id="do-import">読み込む</button><span id="import-msg" class="why" role="status"></span></div>`;
+  },
+};
+
+/* ---------- outputs ---------- */
+const outputs = () => {
+  const t = resolve(s);
+  const choices = { mood: s.mood, pairs: s.pairs, tiebreak: s.tiebreak, font: s.font, body: s.body, scale: s.scale, density: s.density, key: t.keyHex, neutral: s.neutral, radius: s.radius, elev: s.elev };
+  const json = {
+    version: 1,
+    choices,
+    tokens: {
+      fonts: { body: t.font.css },
+      fontSizes: t.sizes,
+      lineHeights: { body: t.body.lh, heading: 1.4, caption: 1.6 },
+      colors: { accent: t.accent, neutral: t.gray },
+      semanticColors: {
+        "bg.canvas": "neutral.50", "bg.surface": "white", "bg.muted": "neutral.100",
+        "fg.default": "neutral.900", "fg.muted": `neutral.${t.steps.mutStep}`,
+        "border.default": "neutral.200", "border.strong": `neutral.${t.steps.strongStep}`,
+        "accent.default": `accent.${t.steps.acStep}`, "accent.hover": `accent.${t.steps.acHover}`, "accent.fg": "white",
+        "accent.subtle": "accent.100", "accent.subtleFg": `accent.${t.steps.acSubFg}`, "accent.text": `accent.${t.steps.acText}`,
+      },
+      spacing: { "inset.sm": t.density.insetSm, "inset.md": t.density.insetMd, "gap.sm": t.density.gapSm, "gap.md": t.density.gapMd, "gap.lg": t.density.gapLg, control: t.density.ctl },
+      radii: { sm: t.radius.sm, md: t.radius.md, lg: t.radius.lg, control: t.radius.pill ? 9999 : t.radius.md, card: t.radius.lg },
+      elevation: { border: t.elev.border, shadow: t.elev.shadow },
+    },
+  };
+  const v = (x) => `{ value: ${JSON.stringify(x)} }`;
+  const ref = (path) => v(`{colors.${path}}`);
+  const ramp = (r) => `{ ${STEP_KEYS.map((k) => `${JSON.stringify(k)}: ${v(r[k])}`).join(", ")} }`;
+  const sc = json.tokens.semanticColors;
+  const sem = (k) => (sc[k] === "white" ? v("#ffffff") : ref(sc[k]));
+  const preset = `import { definePreset } from "@pandacss/dev";
+
+// Generated by design-picker.html. Choices: ${JSON.stringify(choices)}
+export const designPreset = definePreset({
+  name: "app-design",
+  theme: {
+    extend: {
+      tokens: {
+        fonts: { body: ${v(t.font.css)} },
+        fontSizes: { ${Object.entries(t.sizes).map(([k, n]) => `${JSON.stringify(k)}: ${v(`${n / 16}rem`)}`).join(", ")} },
+        lineHeights: { body: ${v(String(t.body.lh))}, heading: ${v("1.4")}, caption: ${v("1.6")} },
+        colors: {
+          white: ${v("#ffffff")},
+          accent: ${ramp(t.accent)},
+          neutral: ${ramp(t.gray)},
+        },
+        spacing: { ${[1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => `${JSON.stringify(String(n))}: ${v(`${(n * 4) / 16}rem`)}`).join(", ")} },
+        radii: { sm: ${v(`${t.radius.sm}px`)}, md: ${v(`${t.radius.md}px`)}, lg: ${v(`${t.radius.lg}px`)}, full: ${v("9999px")} },
+        shadows: { card: ${v(t.elev.shadow)} },
+        durations: { instant: ${v("0ms")}, exit: ${v("250ms")}, base: ${v("350ms")}, modal: ${v("600ms")}, large: ${v("1000ms")} },
+        easings: { out: ${v("cubic-bezier(0.22, 1, 0.36, 1)")}, inOut: ${v("cubic-bezier(0.83, 0, 0.17, 1)")}, linear: ${v("linear")} },
+      },
+      semanticTokens: {
+        colors: {
+          bg: { canvas: ${sem("bg.canvas")}, surface: ${sem("bg.surface")}, muted: ${sem("bg.muted")} },
+          fg: { default: ${sem("fg.default")}, muted: ${sem("fg.muted")} },
+          border: { default: ${sem("border.default")}, strong: ${sem("border.strong")} },
+          accent: {
+            default: ${sem("accent.default")}, hover: ${sem("accent.hover")}, fg: ${sem("accent.fg")},
+            subtle: ${sem("accent.subtle")}, subtleFg: ${sem("accent.subtleFg")}, text: ${sem("accent.text")},
+          },
+        },
+        spacing: {
+          inset: { sm: ${v(`${t.density.insetSm / 16}rem`)}, md: ${v(`${t.density.insetMd / 16}rem`)} },
+          gap: { sm: ${v(`${t.density.gapSm / 16}rem`)}, md: ${v(`${t.density.gapMd / 16}rem`)}, lg: ${v(`${t.density.gapLg / 16}rem`)} },
+        },
+        sizes: { control: ${v(`${t.density.ctl / 16}rem`)} },
+        radii: { control: ${v(t.radius.pill ? "{radii.full}" : "{radii.md}")}, card: ${v("{radii.lg}")}, badge: ${v(t.radius.pill ? "{radii.full}" : "{radii.sm}")} },
+        borders: { card: ${v(t.elev.border ? "1px solid {colors.border.default}" : "none")} },
+      },
+      textStyles: {
+        display: ${v({ fontSize: "3xl", lineHeight: "heading", fontWeight: "bold" })},
+        title: ${v({ fontSize: "2xl", lineHeight: "heading", fontWeight: "bold" })},
+        heading: ${v({ fontSize: "xl", lineHeight: "heading", fontWeight: "bold" })},
+        subheading: ${v({ fontSize: "lg", lineHeight: "heading", fontWeight: "bold" })},
+        body: ${v({ fontSize: "md", lineHeight: "body" })},
+        caption: ${v({ fontSize: "sm", lineHeight: "caption" })},
+      },
+    },
+  },
+});
+`;
+  const tie = byId(TIEBREAKS, s.tiebreak);
+  const principles = `# デザイン原則（下書き）
+
+雰囲気: ${byId(MOODS, s.mood).t}
+
+${PAIRS.map((p) => {
+  const [win, lose] = s.pairs[p.id] === p.a.v ? [p.a, p.b] : [p.b, p.a];
+  return `## ${win.t}を、${lose.t}より優先する
+${win.d}。
+
+- なぜなら:
+- 良い例:
+- 悪い例:`;
+}).join("\n\n")}
+
+## 迷ったときは、${tie.t}を選ぶ
+${tie.d}。
+
+---
+
+## 選んだ値の記録
+- 書体: ${t.font.t}
+- 本文: ${t.body.t}
+- 見出しの倍率: ${t.scale.t}
+- 余白: ${t.density.t}（ボタンの高さ ${t.density.ctl}px）
+- メインの色: ${t.keyHex}（ボタンは accent.${t.steps.acStep}）
+- グレー: ${t.neutral.t}
+- 角丸: ${t.radius.t}（${t.radius.sm} / ${t.radius.md} / ${t.radius.lg}px）
+- 影と枠線: ${t.elev.t}
+`;
+  return { json: JSON.stringify(json, null, 2), preset, principles };
+};
+
+/* ---------- render ---------- */
+const stepsEl = document.getElementById("steps");
+const mainEl = document.getElementById("main");
+const render = (focus = false) => {
+  stepsEl.innerHTML = STEPS.map((st, i) => `<button type="button" data-go="${i}" class="${s.visited.includes(i) ? "done" : ""}" ${i === s.step ? 'aria-current="step"' : ""}>${esc(st.t)}</button>`).join("");
+  const id = STEPS[s.step].id;
+  const last = s.step === STEPS.length - 1;
+  mainEl.innerHTML = `${views[id]()}<div class="nav">${s.step > 0 ? '<button type="button" class="btn" data-go="prev">戻る</button>' : ""}${last ? "" : `<button type="button" class="btn pri" data-go="next">次へ：${esc(STEPS[s.step + 1].t)}</button>`}<a class="tosample" href="#sample">サンプル画面を見る</a></div>`;
+  if (last) {
+    const o = outputs();
+    document.getElementById("out-json").textContent = o.json;
+    document.getElementById("out-preset").textContent = o.preset;
+    document.getElementById("out-principles").textContent = o.principles;
+  }
+  applyPreview();
+  stepsEl.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (focus) mainEl.querySelector("h2")?.focus?.();
+  save();
+};
+const go = (i) => {
+  s.step = Math.max(0, Math.min(STEPS.length - 1, i));
+  if (!s.visited.includes(s.step)) s.visited.push(s.step);
+  render(true);
+  window.scrollTo({ top: 0 });
+};
+
+const choose = (field, list, el) => {
+  const index = [...el.parentElement.children].indexOf(el);
+  s[field] = list[index].id;
+  render();
+};
+
+mainEl.addEventListener("click", async (e) => {
+  const target = e.target instanceof Element ? e.target : null;
+  if (!target) return;
+  const goBtn = target.closest("[data-go]");
+  if (goBtn) {
+    const g = goBtn.getAttribute("data-go");
+    go(g === "next" ? s.step + 1 : g === "prev" ? s.step - 1 : Number(g));
+    return;
+  }
+  const copyBtn = target.closest("[data-copy]");
+  if (copyBtn) {
+    const o = outputs();
+    const text = o[copyBtn.getAttribute("data-copy")];
+    try { await navigator.clipboard.writeText(text); copyBtn.textContent = "コピーしました"; }
+    catch { copyBtn.textContent = "選択してコピーしてください"; }
+    setTimeout(() => { copyBtn.textContent = "コピー"; }, 1800);
+    return;
+  }
+  if (target.closest("#do-import")) {
+    const msg = document.getElementById("import-msg");
+    try {
+      const data = JSON.parse(document.getElementById("import").value);
+      const c = data.choices ?? data;
+      const pick = (list, v) => (list.some((x) => x.id === v) ? v : undefined);
+      s = {
+        ...s,
+        mood: pick(MOODS, c.mood) ?? s.mood, tiebreak: pick(TIEBREAKS, c.tiebreak) ?? s.tiebreak,
+        pairs: { ...s.pairs, ...(typeof c.pairs === "object" && c.pairs ? Object.fromEntries(PAIRS.filter((p) => [p.a.v, p.b.v].includes(c.pairs[p.id])).map((p) => [p.id, c.pairs[p.id]])) : {}) },
+        font: pick(FONTS, c.font) ?? s.font, body: pick(BODIES, c.body) ?? s.body, scale: pick(SCALES, c.scale) ?? s.scale,
+        density: pick(DENSITIES, c.density) ?? s.density, key: isHex(c.key) ? c.key.toLowerCase() : s.key,
+        neutral: pick(NEUTRALS, c.neutral) ?? s.neutral, radius: pick(RADII, c.radius) ?? s.radius, elev: pick(ELEVS, c.elev) ?? s.elev,
+      };
+      render();
+      document.getElementById("import-msg").textContent = "読み込みました。";
+    } catch {
+      msg.textContent = "JSON として読めませんでした。";
+    }
+    return;
+  }
+  const sw = target.closest("[data-key]");
+  if (sw) { s.key = sw.getAttribute("data-key"); render(); return; }
+  const o = target.closest(".opt");
+  if (!o) return;
+  const id = STEPS[s.step].id;
+  const pairBox = o.closest("[data-pair]");
+  if (pairBox) {
+    const p = PAIRS.find((x) => x.id === pairBox.getAttribute("data-pair"));
+    const index = [...pairBox.children].indexOf(o);
+    s.pairs[p.id] = index === 0 ? p.a.v : p.b.v;
+    render();
+    return;
+  }
+  if (o.closest("[data-tie]")) { choose("tiebreak", TIEBREAKS, o); return; }
+  if (id === "mood") {
+    const m = MOODS[[...o.parentElement.children].indexOf(o)];
+    s.mood = m.id;
+    Object.assign(s, m.rec);
+    render();
+    return;
+  }
+  const map = { font: FONTS, body: BODIES, scale: SCALES, density: DENSITIES, neutral: NEUTRALS, radius: RADII, elev: ELEVS };
+  if (map[id]) choose(id, map[id], o);
+});
+mainEl.addEventListener("input", (e) => {
+  if (e.target instanceof HTMLInputElement && e.target.id === "keypick" && isHex(e.target.value)) {
+    s.key = e.target.value.toLowerCase();
+    const t = resolve(s);
+    applyPreview();
+    const ramp = mainEl.querySelector(".ramp");
+    if (ramp) ramp.innerHTML = STEP_KEYS.map((k) => `<span style="background:${t.accent[k]};color:${contrast(t.accent[k], "#ffffff") >= 4.5 ? "#fff" : "#111"}">${k}</span>`).join("");
+    save();
+  }
+});
+mainEl.addEventListener("change", (e) => {
+  if (e.target instanceof HTMLInputElement && e.target.id === "keypick") render();
+});
+stepsEl.addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest("[data-go]") : null;
+  if (b) go(Number(b.getAttribute("data-go")));
+});
+
+render();
+}
+</script>
+</body>
+</html>

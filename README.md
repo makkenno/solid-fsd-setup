@@ -24,9 +24,12 @@ skills/solid-fsd-setup/
 │   ├── tooling.md               # ツールチェーン、品質ツール、CI
 │   ├── architecture.md          # FSD、Pages First、ルーティング、データ取得の置き場所
 │   ├── coding-policies.md       # Valibot、データ取得、t3-env、Temporal、Paraglide
+│   ├── design-foundations.md    # デザインの土台（原則・文字・色など）を決める手順
 │   ├── design-system.md         # トークン、レシピ、部品、モーション、独自 lint ルール
 │   ├── testing.md               # Vitest、Storybook、PBT、Mutation Testing
 │   └── deploy-cloudflare.md     # 公開（任意）: Cloudflare Workers と cf
+├── assets/
+│   └── design-picker.html       # デザインの土台を順番に選ぶツール
 ├── scripts/
 │   ├── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し（入口）
 │   └── find-similar-jsx/        # 入口が読むモジュール
