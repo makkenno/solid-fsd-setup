@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>デザインの土台を選ぶ</title>
-<meta name="claude:search" content="UIデザインの土台を、決めるべき順番に1つずつ選んでいくツールです。雰囲気、書体、本文の大きさ、文字のスケール、余白、メインの色、グレー、角丸、影を見比べながら選ぶと、右側のサンプル画面に反映されます。最後に、選んだ結果をJSONとPanda CSSのpresetのコードとして書き出します。デザイントークンのジェネレーター、スタイルガイドのウィザード。">
+<meta name="claude:search" content="UIデザインの土台を、決めるべき順番に1つずつ選んでいくツールです。雰囲気、ライトかダークかの基調、書体、本文の大きさ、文字のスケール、余白、メインの色、グレー、角丸、影を見比べながら選ぶと、右側のサンプル画面に反映されます。選択肢にない値は自由に指定でき、最後に選んだ結果をJSONとPanda CSSのpresetのコードとして書き出します。デザイントークンのジェネレーター、スタイルガイドのウィザード。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;700&family=M+PLUS+1p:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
@@ -77,6 +77,14 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .sum dt{color:var(--sub)}.sum dd{margin:0}
 .sum button{border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--sub);font-size:14px;min-height:32px}
 input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+.custom{margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:12px}
+.custom[data-on=true]{border:2px solid var(--sel);padding:13px}
+.custom .row{margin-top:8px}
+.custom label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
+.custom input[type=text],.custom input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;width:12em;max-width:100%}
+.custom input[type=number]{width:7em}
+.custom input[type=range]{width:12em;max-width:100%}
+.note{margin-top:14px;padding:10px 14px;border-left:3px solid var(--sel);background:var(--soft);font-size:14px}
 </style>
 <div class="wrap">
 <main class="main" id="main" aria-live="polite"></main>
@@ -85,6 +93,11 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 .pvw{position:sticky;top:0;padding:24px max(4vw,16px) 40px;background:var(--soft);min-height:100%}
 @media(max-width:900px){.pvw{position:static}}
 .pvw>p{font-size:13px;color:var(--sub);margin-bottom:10px}
+.pvhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pvhead p{font-size:13px;color:var(--sub)}
+.pvt{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.pvt button{border:0;background:none;padding:6px 14px;min-height:36px;font-size:13px;cursor:pointer}
+.pvt button[aria-pressed=true]{background:var(--sel);color:var(--bg)}
 #pv{--r-c:8px;--r-card:12px;--r-badge:999px;font-family:var(--f);color:var(--fg);background:var(--canvas);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 #pv *{font-family:inherit}
 .pv-bar{display:flex;align-items:center;gap:10px;padding:var(--in-sm) var(--in-md);background:var(--surface);border-bottom:1px solid var(--bd)}
@@ -110,7 +123,8 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 .pv-link{color:var(--ac-text);font-size:var(--t-md);text-decoration:underline;text-underline-offset:3px}
 </style>
 <aside class="pvw" id="sample" aria-label="サンプル画面">
-  <p>サンプル画面（表示している内容はサンプルです）</p>
+  <div class="pvhead"><p>サンプル画面（表示している内容はサンプルです）</p>
+    <div class="pvt" id="pvt" role="group" aria-label="サンプル画面のテーマ"><button type="button" data-pvt="light">ライト</button><button type="button" data-pvt="dark">ダーク</button></div></div>
   <div id="pv">
     <div class="pv-bar"><span class="pv-dot"></span><b>学習ノート</b></div>
     <div class="pv-body">
@@ -138,7 +152,8 @@ input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-rad
 
 <script>
 {
-const KEY = "design-picker-v1";
+const KEY = "design-picker-v2";
+const OLD_KEY = "design-picker-v1";
 
 const FONTS = [
   { id: "noto", t: "Noto Sans JP", css: "'Noto Sans JP', system-ui, sans-serif", d: "癖が少なく、どんな雰囲気にも合う標準的なゴシック" },
@@ -149,11 +164,13 @@ const FONTS = [
   { id: "system", t: "システムフォント", css: "system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif", d: "読み込みが不要で速い。OS ごとに見た目が変わる" },
 ];
 const MOODS = [
-  { id: "calm", t: "落ち着いた・信頼", d: "業務や学習など、長く使う道具に", rec: { font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool", radius: "subtle", elev: "border" } },
-  { id: "friendly", t: "親しみ・やわらか", d: "初めての人にも、こわくない印象に", rec: { font: "zen", body: "17-1.8", scale: "1.25", density: "spacious", key: "#0f7c80", neutral: "warm", radius: "soft", elev: "both" } },
-  { id: "precise", t: "精密・道具的", d: "情報が多い管理画面や開発者向けに", rec: { font: "plex", body: "16-1.6", scale: "1.125", density: "compact", key: "#2c3e91", neutral: "neutral", radius: "sharp", elev: "border" } },
-  { id: "bright", t: "明快・元気", d: "楽しさや勢いを伝えたいサービスに", rec: { font: "mplus", body: "17-1.7", scale: "1.25", density: "comfortable", key: "#d9482b", neutral: "warm", radius: "round", elev: "both" } },
+  { id: "calm", t: "落ち着いた・信頼", d: "業務や学習など、長く使う道具に", rec: { theme: "light", font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool", radius: "subtle", elev: "border" } },
+  { id: "friendly", t: "親しみ・やわらか", d: "初めての人にも、こわくない印象に", rec: { theme: "light", font: "zen", body: "17-1.8", scale: "1.25", density: "spacious", key: "#0f7c80", neutral: "warm", radius: "soft", elev: "both" } },
+  { id: "precise", t: "精密・道具的", d: "情報が多い管理画面や開発者向けに", rec: { theme: "light", font: "plex", body: "16-1.6", scale: "1.125", density: "compact", key: "#2c3e91", neutral: "neutral", radius: "sharp", elev: "border" } },
+  { id: "bright", t: "明快・元気", d: "楽しさや勢いを伝えたいサービスに", rec: { theme: "light", font: "mplus", body: "17-1.7", scale: "1.25", density: "comfortable", key: "#d9482b", neutral: "warm", radius: "round", elev: "both" } },
+  { id: "night", t: "夜・集中", d: "暗い場所で長く見る画面や、作品を引き立てたいときに", rec: { theme: "dark", font: "noto", body: "16-1.7", scale: "1.2", density: "comfortable", key: "#6a4cc2", neutral: "key", radius: "standard", elev: "border" } },
 ];
+const CUSTOM_MOOD = { id: "custom", t: "参考から起こした値", d: "", rec: null };
 const PAIRS = [
   { id: "density", q: "情報の量とゆとり", a: { v: "dense", t: "情報量", d: "一画面に多く見せ、一覧しやすくする" }, b: { v: "calm", t: "ゆとり", d: "余白を広く取り、一度に見せるものを絞る" } },
   { id: "defaults", q: "自由度と既定値", a: { v: "flexible", t: "自由度", d: "選択肢や設定を多く見せる" }, b: { v: "defaults", t: "良い既定値", d: "迷わないよう、おすすめを先に決めておく" } },
@@ -163,6 +180,10 @@ const TIEBREAKS = [
   { id: "a11y", t: "よりアクセシブルなもの", d: "迷ったら、より多くの人が使えるほうを選ぶ" },
   { id: "simple", t: "より単純なもの", d: "迷ったら、要素や手順が少ないほうを選ぶ" },
   { id: "fast", t: "より早く終わるもの", d: "迷ったら、目的を早く達成できるほうを選ぶ" },
+];
+const THEMES = [
+  { id: "light", t: "ライト基調", d: "明るい背景に暗い文字。多くの画面の標準" },
+  { id: "dark", t: "ダーク基調", d: "暗い背景に明るい文字。夜に使う画面や、写真・作品を引き立てたいときに" },
 ];
 const BODIES = [
   { id: "16-1.5", size: 16, lh: 1.5, t: "16px・行間 1.5", d: "詰まり気味。情報が多い画面向け" },
@@ -203,28 +224,96 @@ const RADII = [
 const ELEVS = [
   { id: "border", t: "枠線だけ", d: "平らで落ち着いた見た目。境目がはっきり見える", border: true, shadow: "none" },
   { id: "both", t: "枠線と薄い影", d: "少し浮かせて、重なりを感じさせる", border: true, shadow: "0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06)" },
-  { id: "shadow", t: "影だけ", d: "やわらかいが、面の境目が見えにくい", border: false, shadow: "0 2px 10px rgb(0 0 0 / 0.12)", warn: "影だけでは面の境目のコントラストが足りず、見えにくい人がいます（デジタル庁の基準では、境目に枠線を引くことになっています）。" },
+  { id: "shadow", t: "影だけ", d: "やわらかいが、面の境目が見えにくい", border: false, shadow: "0 2px 10px rgb(0 0 0 / 0.12)", warn: "影だけでは面の境目のコントラストが足りず、見えにくい人がいます（デジタル庁の基準では、境目に枠線を引くことになっています）。ダーク基調では影がほとんど見えません。" },
 ];
 const STEPS = [
-  { id: "mood", t: "雰囲気" }, { id: "principles", t: "原則" }, { id: "font", t: "書体" }, { id: "body", t: "本文" },
-  { id: "scale", t: "見出し" }, { id: "density", t: "余白" }, { id: "key", t: "メインの色" }, { id: "neutral", t: "グレー" },
-  { id: "radius", t: "角丸" }, { id: "elev", t: "影と枠線" }, { id: "done", t: "確認と書き出し" },
+  { id: "mood", t: "雰囲気" }, { id: "principles", t: "原則" }, { id: "theme", t: "基調" }, { id: "font", t: "書体" },
+  { id: "body", t: "本文" }, { id: "scale", t: "見出し" }, { id: "density", t: "余白" }, { id: "key", t: "メインの色" },
+  { id: "neutral", t: "グレー" }, { id: "radius", t: "角丸" }, { id: "elev", t: "影と枠線" }, { id: "done", t: "確認と書き出し" },
 ];
+const DONE = STEPS.length - 1;
 
 const DEFAULTS = {
-  step: 0, mood: "calm",
+  step: 0, visited: [0], mood: "calm", source: "", pvTheme: null,
   pairs: { density: "calm", defaults: "defaults", novelty: "familiar" }, tiebreak: "a11y",
-  font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool",
-  radius: "subtle", elev: "border", visited: [0],
+  theme: "light", font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool",
+  radius: "subtle", elev: "border",
 };
 
+/* ---------- validation: choices may be an id or a free value ---------- */
 const clone = (value) => JSON.parse(JSON.stringify(value));
+const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+const num = (v, min, max) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : undefined);
+const FONT_NAME = /^[A-Za-z0-9][A-Za-z0-9 \-]{0,60}$/;
+const has = (list, id) => list.some((x) => x.id === id);
+
+const clean = {
+  mood: (v) => (has(MOODS, v) || v === "custom" ? v : undefined),
+  theme: (v) => (has(THEMES, v) ? v : undefined),
+  tiebreak: (v) => (has(TIEBREAKS, v) ? v : undefined),
+  density: (v) => (has(DENSITIES, v) ? v : undefined),
+  elev: (v) => (has(ELEVS, v) ? v : undefined),
+  key: (v) => (isHex(v) ? v.toLowerCase() : undefined),
+  font: (v) => {
+    if (has(FONTS, v)) return v;
+    const name = isObj(v) ? v.custom : v;
+    return typeof name === "string" && FONT_NAME.test(name.trim()) ? { custom: name.trim() } : undefined;
+  },
+  body: (v) => {
+    if (has(BODIES, v)) return v;
+    if (!isObj(v)) return undefined;
+    const size = num(v.size, 14, 24);
+    const lh = num(v.lh, 1.5, 2.2);
+    return size && lh ? { size: Math.round(size), lh: Math.round(lh * 100) / 100 } : undefined;
+  },
+  scale: (v) => {
+    if (has(SCALES, v)) return v;
+    const r = num(isObj(v) ? v.ratio : undefined, 1.05, 1.618);
+    return r ? { ratio: Math.round(r * 1000) / 1000 } : undefined;
+  },
+  neutral: (v) => {
+    if (has(NEUTRALS, v)) return v;
+    if (!isObj(v)) return undefined;
+    const hue = num(v.hue, 0, 360);
+    const chroma = num(v.chroma, 0, 0.04);
+    return hue !== undefined && chroma !== undefined ? { hue: Math.round(hue), chroma: Math.round(chroma * 1000) / 1000 } : undefined;
+  },
+  radius: (v) => {
+    if (has(RADII, v)) return v;
+    if (!isObj(v)) return undefined;
+    const sm = num(v.sm, 0, 40);
+    const md = num(v.md, 0, 40);
+    const lg = num(v.lg, 0, 48);
+    return sm !== undefined && md !== undefined && lg !== undefined ? { sm: Math.round(sm), md: Math.round(md), lg: Math.round(lg), pill: v.pill === true } : undefined;
+  },
+  pairs: (v) => {
+    if (!isObj(v)) return undefined;
+    const out = {};
+    for (const p of PAIRS) if ([p.a.v, p.b.v].includes(v[p.id])) out[p.id] = v[p.id];
+    return out;
+  },
+  source: (v) => (typeof v === "string" ? v.slice(0, 300) : undefined),
+};
+const CHOICE_FIELDS = ["mood", "theme", "tiebreak", "font", "body", "scale", "density", "key", "neutral", "radius", "elev", "pairs", "source"];
+const applyChoices = (base, c) => {
+  const next = { ...base };
+  for (const f of CHOICE_FIELDS) {
+    const v = clean[f](c[f]);
+    if (v === undefined) continue;
+    next[f] = f === "pairs" ? { ...base.pairs, ...v } : v;
+  }
+  return next;
+};
+
 const load = () => {
   const hot = window.claude?.hot?.data;
-  if (hot && typeof hot === "object" && hot.font) return { ...clone(DEFAULTS), ...hot };
+  if (isObj(hot) && hot.font) return { ...applyChoices(clone(DEFAULTS), hot), step: Number(hot.step) || 0, visited: Array.isArray(hot.visited) ? hot.visited : [0] };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (saved && typeof saved === "object") return { ...clone(DEFAULTS), ...saved, pairs: { ...DEFAULTS.pairs, ...(saved.pairs ?? {}) } };
+    if (isObj(saved)) return { ...applyChoices(clone(DEFAULTS), saved), step: Math.min(DONE, Number(saved.step) || 0), visited: Array.isArray(saved.visited) ? saved.visited : [0] };
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) ?? "null");
+    if (isObj(old)) return applyChoices(clone(DEFAULTS), old);
   } catch {}
   return clone(DEFAULTS);
 };
@@ -281,7 +370,6 @@ const KEY_L = [0.975, 0.94, 0.885, 0.81, 0.72, 0.635, 0.555, 0.475, 0.395, 0.32,
 const KEY_C = [0.12, 0.25, 0.45, 0.7, 0.9, 1, 1, 0.92, 0.8, 0.66, 0.55];
 const NEU_L = [0.985, 0.965, 0.925, 0.87, 0.72, 0.6, 0.5, 0.42, 0.33, 0.24, 0.17];
 
-const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
 const keyRamp = (hex) => {
   const [, c, h] = rgbToOklch(hexToRgb(hex));
   return Object.fromEntries(STEP_KEYS.map((k, i) => [k, oklchToHex(KEY_L[i], c * KEY_C[i], h)]));
@@ -292,79 +380,138 @@ const neutralRamp = (n, keyHex) => {
 };
 const firstPassing = (ramp, keys, against, min) => keys.find((k) => contrast(ramp[k], against) >= min) ?? keys[keys.length - 1];
 
-/* ---------- resolve choices into tokens ---------- */
+/* ---------- resolve choices into concrete values ---------- */
 const byId = (list, id) => list.find((x) => x.id === id) ?? list[0];
-const resolve = (st) => {
-  const keyHex = isHex(st.key) ? st.key.toLowerCase() : DEFAULTS.key;
-  const font = byId(FONTS, st.font);
-  const body = byId(BODIES, st.body);
-  const scale = byId(SCALES, st.scale);
-  const density = byId(DENSITIES, st.density);
-  const neutral = byId(NEUTRALS, st.neutral);
-  const radius = byId(RADII, st.radius);
-  const elev = byId(ELEVS, st.elev);
-  const accent = keyRamp(keyHex);
-  const gray = neutralRamp(neutral, keyHex);
-  const white = "#ffffff";
-  // Start from the step closest to the chosen color, so a dark key color stays dark.
+const moodOf = (v) => (v === "custom" ? CUSTOM_MOOD : byId(MOODS, v));
+const fontOf = (v) => (isObj(v) ? { id: "custom", t: v.custom, css: `'${v.custom}', 'Noto Sans JP', sans-serif`, d: "自由に指定", custom: v.custom } : byId(FONTS, v));
+const bodyOf = (v) => (isObj(v) ? { id: "custom", size: v.size, lh: v.lh, t: `${v.size}px・行間 ${v.lh}`, d: "自由に指定" } : byId(BODIES, v));
+const scaleOf = (v) => (isObj(v) ? { id: "custom", r: v.ratio, t: `自由に指定（${v.ratio} 倍）`, d: "" } : byId(SCALES, v));
+const neutralOf = (v) => (isObj(v) ? { id: "custom", t: `自由に指定（色相 ${v.hue}、強さ ${v.chroma}）`, d: "", hue: v.hue, c: v.chroma } : byId(NEUTRALS, v));
+const radiusOf = (v) => (isObj(v) ? { id: "custom", t: `自由に指定（${v.sm} / ${v.md} / ${v.lg}px）`, d: "", sm: v.sm, md: v.md, lg: v.lg, pill: v.pill } : byId(RADII, v));
+
+// Load any Google Font typed into "自由に指定".
+const loadedFonts = new Set();
+const ensureFont = (name) => {
+  if (!name || loadedFonts.has(name)) return;
+  loadedFonts.add(name);
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g, "+")}:wght@400;700&display=swap`;
+  document.head.append(link);
+};
+
+const SEM_NAMES = {
+  canvas: "bg.canvas", surface: "bg.surface", muted: "bg.muted", fg: "fg.default", mut: "fg.muted",
+  bd: "border.default", bdStrong: "border.strong", ac: "accent.default", acHover: "accent.hover", acFg: "accent.fg",
+  acSub: "accent.subtle", acSubFg: "accent.subtleFg", acText: "accent.text",
+};
+// Each semantic color is a reference to a palette step ("neutral.50", "accent.600", "white").
+const semantic = (theme, accent, gray, keyHex) => {
+  const pal = { accent, neutral: gray, white: { "": "#ffffff" } };
+  const hexOf = (ref) => (ref === "white" ? "#ffffff" : pal[ref.split(".")[0]][ref.split(".")[1]]);
   const keyL = rgbToOklch(hexToRgb(keyHex))[0];
   const closest = KEY_L.reduce((best, l, i) => (Math.abs(l - keyL) < Math.abs(KEY_L[best] - keyL) ? i : best), 0);
-  const acStep = firstPassing(accent, STEP_KEYS.slice(Math.max(5, closest), 10), white, 4.5);
-  const acHover = STEP_KEYS[Math.min(STEP_KEYS.indexOf(acStep) + 1, 10)];
-  const acSubFg = firstPassing(accent, ["700", "800", "900", "950"], accent["100"], 4.5);
-  const acText = firstPassing(accent, ["600", "700", "800", "900"], white, 4.5);
-  const mutStep = firstPassing(gray, ["500", "600", "700", "800"], gray["50"], 4.5);
-  const strongStep = firstPassing(gray, ["400", "500", "600", "700"], white, 3);
+  const refs = {};
+  if (theme === "light") {
+    const white = "#ffffff";
+    const ac = firstPassing(accent, STEP_KEYS.slice(Math.max(5, closest), 10), white, 4.5);
+    Object.assign(refs, {
+      canvas: "neutral.50", surface: "white", muted: "neutral.100", fg: "neutral.900",
+      mut: `neutral.${firstPassing(gray, ["500", "600", "700", "800"], gray["50"], 4.5)}`,
+      bd: "neutral.200", bdStrong: `neutral.${firstPassing(gray, ["400", "500", "600", "700"], white, 3)}`,
+      ac: `accent.${ac}`, acHover: `accent.${STEP_KEYS[Math.min(STEP_KEYS.indexOf(ac) + 1, 10)]}`, acFg: "white",
+      acSub: "accent.100", acSubFg: `accent.${firstPassing(accent, ["700", "800", "900", "950"], accent["100"], 4.5)}`,
+      acText: `accent.${firstPassing(accent, ["600", "700", "800", "900"], white, 4.5)}`,
+    });
+  } else {
+    const surface = gray["900"];
+    // On dark grounds, start from the chosen color and move lighter until it stands out from the surface.
+    const lighter = STEP_KEYS.slice(2, Math.min(Math.max(closest, 4), 6) + 1).reverse();
+    const ac = firstPassing(accent, lighter, surface, 3);
+    const acFg = contrast("#ffffff", accent[ac]) >= 4.5 ? "white" : "neutral.950";
+    Object.assign(refs, {
+      canvas: "neutral.950", surface: "neutral.900", muted: "neutral.800", fg: "neutral.50",
+      mut: `neutral.${firstPassing(gray, ["400", "300", "200", "100"], gray["950"], 4.5)}`,
+      bd: "neutral.800", bdStrong: `neutral.${firstPassing(gray, ["600", "500", "400", "300"], surface, 3)}`,
+      ac: `accent.${ac}`, acHover: `accent.${STEP_KEYS[Math.max(STEP_KEYS.indexOf(ac) - 1, 0)]}`, acFg,
+      acSub: "accent.900", acSubFg: `accent.${firstPassing(accent, ["200", "100", "50"], accent["900"], 4.5)}`,
+      acText: `accent.${firstPassing(accent, ["300", "200", "100", "50"], surface, 4.5)}`,
+    });
+  }
+  const hex = Object.fromEntries(Object.entries(refs).map(([k, ref]) => [k, hexOf(ref)]));
+  return { refs, hex };
+};
+
+const resolve = (st) => {
+  const keyHex = isHex(st.key) ? st.key.toLowerCase() : DEFAULTS.key;
+  const font = fontOf(st.font);
+  const body = bodyOf(st.body);
+  const scale = scaleOf(st.scale);
+  const density = byId(DENSITIES, st.density);
+  const neutral = neutralOf(st.neutral);
+  const radius = radiusOf(st.radius);
+  const elev = byId(ELEVS, st.elev);
+  const theme = byId(THEMES, st.theme).id;
+  const accent = keyRamp(keyHex);
+  const gray = neutralRamp(neutral, keyHex);
+  const themes = { light: semantic("light", accent, gray, keyHex), dark: semantic("dark", accent, gray, keyHex) };
   const r = scale.r;
   const px = (n) => Math.round(body.size * r ** n);
   const sizes = { sm: Math.max(14, Math.round(body.size / r)), md: body.size, lg: px(1), xl: px(2), "2xl": px(3), "3xl": px(4) };
-  return {
-    keyHex, font, body, scale, density, neutral, radius, elev, accent, gray, sizes,
-    steps: { acStep, acHover, acSubFg, acText, mutStep, strongStep },
-    sem: {
-      canvas: gray["50"], surface: white, muted: gray["100"], fg: gray["900"], mut: gray[mutStep],
-      bd: gray["200"], bdStrong: gray[strongStep], ac: accent[acStep], acHover: accent[acHover], acFg: white,
-      acSub: accent["100"], acSubFg: accent[acSubFg], acText: accent[acText],
-    },
-  };
+  return { keyHex, font, body, scale, density, neutral, radius, elev, theme, accent, gray, sizes, themes, c: themes[theme].hex };
 };
+const checksFor = (c) => [
+  [contrast(c.fg, c.canvas), 4.5, "本文の文字と背景"],
+  [contrast(c.mut, c.canvas), 4.5, "補足の文字と背景"],
+  [contrast(c.acFg, c.ac), 4.5, "ボタンの文字とメインの色"],
+  [contrast(c.acText, c.surface), 4.5, "リンクの文字と面の背景"],
+  [contrast(c.acSubFg, c.acSub), 4.5, "バッジの文字と薄い背景"],
+  [contrast(c.bdStrong, c.surface), 3, "入力欄の枠線と面の背景（UI 部品の境目）"],
+];
+const checkList = (c) => `<ul class="checks">${checksFor(c).map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>`;
 
 /* ---------- preview ---------- */
 const pv = document.getElementById("pv");
+const pvt = document.getElementById("pvt");
 const applyPreview = () => {
   const t = resolve(s);
+  const view = s.pvTheme ?? t.theme;
+  const c = t.themes[view].hex;
+  if (t.font.custom) ensureFont(t.font.custom);
   const set = (k, v) => pv.style.setProperty(k, v);
   set("--f", t.font.css);
   set("--lh", String(t.body.lh));
   for (const [k, v] of Object.entries(t.sizes)) set(`--t-${k}`, `${v}px`);
-  set("--canvas", t.sem.canvas); set("--surface", t.sem.surface); set("--fg", t.sem.fg); set("--mut", t.sem.mut);
-  set("--bd", t.sem.bd); set("--bd-strong", t.sem.bdStrong); set("--ac", t.sem.ac); set("--ac-fg", t.sem.acFg);
-  set("--ac-sub", t.sem.acSub); set("--ac-sub-fg", t.sem.acSubFg); set("--ac-text", t.sem.acText);
+  set("--canvas", c.canvas); set("--surface", c.surface); set("--fg", c.fg); set("--mut", c.mut);
+  set("--bd", c.bd); set("--bd-strong", c.bdStrong); set("--ac", c.ac); set("--ac-fg", c.acFg);
+  set("--ac-sub", c.acSub); set("--ac-sub-fg", c.acSubFg); set("--ac-text", c.acText);
   set("--in-sm", `${t.density.insetSm}px`); set("--in-md", `${t.density.insetMd}px`);
   set("--g-sm", `${t.density.gapSm}px`); set("--g-md", `${t.density.gapMd}px`); set("--g-lg", `${t.density.gapLg}px`);
   set("--ctl", `${t.density.ctl}px`);
   set("--r-c", t.radius.pill ? "999px" : `${t.radius.md}px`); set("--r-card", `${t.radius.lg}px`);
   set("--r-badge", t.radius.pill ? "999px" : `${t.radius.sm}px`);
-  set("--card-bd", t.elev.border ? `1px solid ${t.sem.bd}` : "1px solid transparent");
+  set("--card-bd", t.elev.border ? `1px solid ${c.bd}` : "1px solid transparent");
   set("--sh", t.elev.shadow);
+  for (const b of pvt.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.getAttribute("data-pvt") === view));
 };
 
-/* ---------- small card previews ---------- */
-const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const recOf = () => byId(MOODS, s.mood).rec;
+/* ---------- option cards ---------- */
+const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const recOf = () => moodOf(s.mood).rec ?? {};
 const opt = (pressed, inner, label, sub, tags = []) =>
   `<button type="button" class="opt" aria-pressed="${pressed}">${inner}<span><b>${esc(label)}</b>${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</span><small>${esc(sub)}</small></button>`;
-const mini = (t, extra = "") => {
-  const st = t.sem;
-  return `<span style="display:grid;gap:8px;padding:12px;border-radius:8px;background:${st.canvas};color:${st.fg};font-family:${esc(t.font.css)};${extra}">`;
-};
+const mini = (t) => `<span style="display:grid;gap:8px;padding:12px;border-radius:8px;background:${t.c.canvas};color:${t.c.fg};font-family:${esc(t.font.css)}">`;
+const customBox = (on, title, fields, hint = "") =>
+  `<div class="custom" data-on="${on}"><b>${esc(title)}</b>${on ? '<span class="tag">使用中</span>' : ""}${hint ? `<p class="why" style="font-size:13px">${hint}</p>` : ""}<div class="row">${fields}<button type="button" class="btn" data-custom="apply">この値を使う</button></div><p class="why" data-custom-msg style="font-size:13px" role="status"></p></div>`;
+const field = (id, label, attrs) => `<label>${esc(label)}<input id="${id}" ${attrs}></label>`;
 
 const views = {
   mood() {
-    return `<h2>どんな雰囲気にしますか？</h2><p class="why">ここで選んだ雰囲気をもとに、以降のステップで「おすすめ」を出します。あとからすべて変えられます。</p>
+    const note = s.mood === "custom" ? `<p class="note">参考から起こした値を読み込んでいます${s.source ? `（${esc(s.source)}）` : ""}。ここで雰囲気を選ぶと、ほかの値はその雰囲気のおすすめで上書きされます。</p>` : "";
+    return `<h2>どんな雰囲気にしますか？</h2><p class="why">ここで選んだ雰囲気をもとに、以降のステップで「おすすめ」を出します。あとからすべて変えられます。</p>${note}
     <div class="opts">${MOODS.map((m) => {
       const t = resolve({ ...s, ...m.rec });
-      const inner = `${mini(t)}<span style="font-size:20px;font-weight:700;line-height:1.3">今日の復習</span><span style="font-size:13px;line-height:1.6;color:${t.sem.mut}">12 枚のカードが待っています</span><span style="justify-self:start;background:${t.sem.ac};color:#fff;font-size:13px;font-weight:700;padding:6px 14px;border-radius:${t.radius.pill ? 999 : t.radius.md}px">始める</span></span>`;
+      const inner = `${mini(t)}<span style="font-size:20px;font-weight:700;line-height:1.3">今日の復習</span><span style="font-size:13px;line-height:1.6;color:${t.c.mut}">12 枚のカードが待っています</span><span style="justify-self:start;background:${t.c.ac};color:${t.c.acFg};font-size:13px;font-weight:700;padding:6px 14px;border-radius:${t.radius.pill ? 999 : t.radius.md}px">始める</span></span>`;
       return opt(s.mood === m.id, inner, m.t, m.d);
     }).join("")}</div>`;
   },
@@ -378,23 +525,36 @@ const views = {
     ${pairHtml}
     <p class="sub2">それでも迷ったときの、最後の決め手</p><div class="opts" data-tie>${TIEBREAKS.map((x) => opt(s.tiebreak === x.id, "", x.t, x.d, x.id === "a11y" ? ["おすすめ"] : [])).join("")}</div>`;
   },
+  theme() {
+    const rec = recOf().theme;
+    return `<h2>明るい画面と暗い画面、どちらを基調にしますか？</h2><p class="why">基調にするほうが標準の見た目になります。もう一方のテーマの色も同時に作るので、あとから切り替えられるようにできます。右のサンプル画面の「ライト / ダーク」で、両方を見比べられます。</p>
+    <div class="opts">${THEMES.map((th) => {
+      const t = resolve({ ...s, theme: th.id });
+      const inner = `${mini(t)}<span style="background:${t.c.surface};border:1px solid ${t.c.bd};border-radius:8px;padding:10px;display:grid;gap:6px"><span style="font-size:16px;font-weight:700">英単語 基礎</span><span style="font-size:13px;color:${t.c.mut}">前回の正答率 82%</span><span style="justify-self:start;background:${t.c.ac};color:${t.c.acFg};font-size:13px;font-weight:700;padding:6px 14px;border-radius:6px">始める</span></span></span>`;
+      return opt(s.theme === th.id, inner, th.t, th.d, th.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>`;
+  },
   font() {
     const rec = recOf().font;
+    const custom = isObj(s.font);
     return `<h2>書体はどれにしますか？</h2><p class="why">文字は画面の大部分を占めるので、雰囲気をいちばん左右します。見出し・本文・数字の見え方を比べてください。</p>
     <div class="opts">${FONTS.map((f) => {
       const inner = `<span style="display:grid;gap:6px;font-family:${esc(f.css)}"><span style="font-size:22px;font-weight:700;line-height:1.3">今日の復習を始める</span><span style="font-size:15px;line-height:1.7">間違えた 3 枚から始めます。短い時間でも毎日続けましょう。</span><span style="font-size:15px;font-variant-numeric:tabular-nums">2026年12月13日　¥12,800　82%</span></span>`;
       return opt(s.font === f.id, inner, f.t, f.d, f.id === rec ? ["おすすめ"] : []);
-    }).join("")}</div>`;
+    }).join("")}</div>
+    ${customBox(custom, "選択肢にない書体を使う", field("c-font", "Google Fonts の書体名（英字）", `type="text" value="${custom ? esc(s.font.custom) : ""}" placeholder="Shippori Mincho" autocomplete="off"`), "Google Fonts にある書体なら、名前を入れると読み込んで、右のサンプル画面に反映します。日本語を含む書体を選んでください。")}`;
   },
   body() {
     const rec = recOf().body;
-    const font = byId(FONTS, s.font).css;
+    const font = fontOf(s.font).css;
+    const b = bodyOf(s.body);
     return `<h2>本文の大きさと行の高さは？</h2><p class="why">本文は余白や部品の高さの基準になります。日本語は行の高さを広めにすると読みやすくなります（文字サイズの 150% 以上が目安）。</p>
-    <div class="opts">${BODIES.map((b) => {
-      const inner = `<span style="font-family:${esc(font)};font-size:${b.size}px;line-height:${b.lh}">前回の正答率は 82%。間違えた 3 枚から始めます。短い時間でも、毎日続けると定着しやすくなります。</span>`;
-      const tags = [b.id === rec ? "おすすめ" : "", b.dads ? "デジタル庁の標準" : ""].filter(Boolean);
-      return opt(s.body === b.id, inner, b.t, b.d, tags);
-    }).join("")}</div>`;
+    <div class="opts">${BODIES.map((x) => {
+      const inner = `<span style="font-family:${esc(font)};font-size:${x.size}px;line-height:${x.lh}">前回の正答率は 82%。間違えた 3 枚から始めます。短い時間でも、毎日続けると定着しやすくなります。</span>`;
+      const tags = [x.id === rec ? "おすすめ" : "", x.dads ? "デジタル庁の標準" : ""].filter(Boolean);
+      return opt(s.body === x.id, inner, x.t, x.d, tags);
+    }).join("")}</div>
+    ${customBox(isObj(s.body), "大きさと行の高さを自由に指定", field("c-size", "文字サイズ（14〜24px）", `type="number" min="14" max="24" step="1" value="${b.size}"`) + field("c-lh", "行の高さ（1.5〜2.2）", `type="number" min="1.5" max="2.2" step="0.05" value="${b.lh}"`), "読みやすさのため、行の高さは 1.5 未満にはできません。")}`;
   },
   scale() {
     const rec = recOf().scale;
@@ -403,15 +563,16 @@ const views = {
       const t = resolve({ ...s, scale: sc.id });
       const inner = `<span style="display:grid;gap:2px;font-family:${esc(t.font.css)};font-weight:700;line-height:1.35">${["3xl", "2xl", "xl", "lg"].map((k) => `<span style="font-size:${t.sizes[k]}px">見出し ${t.sizes[k]}px</span>`).join("")}<span style="font-size:${t.sizes.md}px;font-weight:400">本文 ${t.sizes.md}px</span></span>`;
       return opt(s.scale === sc.id, inner, sc.t, sc.d, sc.id === rec ? ["おすすめ"] : []);
-    }).join("")}</div>`;
+    }).join("")}</div>
+    ${customBox(isObj(s.scale), "倍率を自由に指定", field("c-ratio", "倍率（1.05〜1.618）", `type="number" min="1.05" max="1.618" step="0.005" value="${scaleOf(s.scale).r}"`))}`;
   },
   density() {
     const rec = recOf().density;
     return `<h2>余白はどれくらい取りますか？</h2><p class="why">余白は 4px を単位にした段階から選びます。ここでは、部品の内側の余白・部品どうしの間隔・ボタンの高さの組み合わせを選びます。</p>
     <div class="opts">${DENSITIES.map((d) => {
       const t = resolve({ ...s, density: d.id });
-      const row = `<span style="display:flex;justify-content:space-between;padding:${d.insetSm}px ${d.insetMd}px;border-top:1px solid ${t.sem.bd};font-size:14px">化学 元素記号<span style="color:${t.sem.mut}">118 枚</span></span>`;
-      const inner = `<span style="display:grid;background:#fff;border:1px solid ${t.sem.bd};border-radius:8px;color:${t.sem.fg};font-family:${esc(t.font.css)}">${row.replace(`border-top:1px solid ${t.sem.bd};`, "")}${row}${row}</span><span style="display:flex;gap:${d.gapSm}px"><span style="height:${d.ctl}px;flex:1;border-radius:6px;background:${t.sem.ac}"></span><span style="height:${d.ctl}px;flex:1;border-radius:6px;border:1px solid ${t.sem.bdStrong}"></span></span>`;
+      const row = (first) => `<span style="display:flex;justify-content:space-between;padding:${d.insetSm}px ${d.insetMd}px;${first ? "" : `border-top:1px solid ${t.c.bd};`}font-size:14px">化学 元素記号<span style="color:${t.c.mut}">118 枚</span></span>`;
+      const inner = `<span style="display:grid;background:${t.c.surface};border:1px solid ${t.c.bd};border-radius:8px;color:${t.c.fg};font-family:${esc(t.font.css)}">${row(true)}${row(false)}${row(false)}</span><span style="display:flex;gap:${d.gapSm}px"><span style="height:${d.ctl}px;flex:1;border-radius:6px;background:${t.c.ac}"></span><span style="height:${d.ctl}px;flex:1;border-radius:6px;border:1px solid ${t.c.bdStrong}"></span></span>`;
       return opt(s.density === d.id, inner, d.t, `${d.d}。ボタンの高さ ${d.ctl}px`, d.id === rec ? ["おすすめ"] : []);
     }).join("")}</div>`;
   },
@@ -419,65 +580,63 @@ const views = {
     const t = resolve(s);
     const rec = recOf().key;
     const ramp = STEP_KEYS.map((k) => `<span style="background:${t.accent[k]};color:${contrast(t.accent[k], "#ffffff") >= 4.5 ? "#fff" : "#111"}">${k}</span>`).join("");
-    const checks = [
-      [contrast(t.sem.ac, "#ffffff"), 4.5, `ボタンの文字（白）とメインの色 ${t.steps.acStep}`],
-      [contrast(t.sem.acText, "#ffffff"), 4.5, `リンクの文字（${t.steps.acText}）と白い背景`],
-      [contrast(t.sem.acSubFg, t.sem.acSub), 4.5, `バッジの文字（${t.steps.acSubFg}）と薄い背景（100）`],
-    ];
-    return `<h2>メインの色は？</h2><p class="why">ボタンやリンクなど、操作できるものに使う色です。選んだ色から、明るさのそろった 11 段階を OKLCH で作り、白い文字が読める段階を自動で選びます。</p>
-    <div class="row" role="group" aria-label="色の候補">${KEYS.map((k) => `<button type="button" class="sw" data-key="${k.hex}" aria-pressed="${s.key.toLowerCase() === k.hex}" style="background:${k.hex}" aria-label="${esc(k.t)}" title="${esc(k.t)}${k.hex === rec ? "（おすすめ）" : ""}"></button>`).join("")}
+    return `<h2>メインの色は？</h2><p class="why">ボタンやリンクなど、操作できるものに使う色です。選んだ色から、明るさのそろった 11 段階を OKLCH で作り、文字が読める段階を自動で選びます。ライトとダークで、使う段階は別々に選ばれます。</p>
+    <div class="row" role="group" aria-label="色の候補">${KEYS.map((k) => `<button type="button" class="sw" data-key="${k.hex}" aria-pressed="${t.keyHex === k.hex}" style="background:${k.hex}" aria-label="${esc(k.t)}" title="${esc(k.t)}${k.hex === rec ? "（おすすめ）" : ""}"></button>`).join("")}
     <label style="display:flex;align-items:center;gap:8px;font-size:14px">自由に選ぶ<input type="color" id="keypick" value="${t.keyHex}"></label></div>
     <p style="margin-top:10px;font-size:14px;color:var(--sub)">選択中：${esc(t.keyHex)}${t.keyHex === rec ? "（この雰囲気のおすすめ）" : ""}</p>
     <div class="ramp" aria-hidden="true">${ramp}</div>
-    <ul class="checks">${checks.map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：コントラスト比 ${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>`;
+    <p class="sub2">${t.theme === "light" ? "ライト基調" : "ダーク基調"}での読みやすさ</p>${checkList(t.c)}`;
   },
   neutral() {
     const rec = recOf().neutral;
+    const n = neutralOf(s.neutral);
+    const hue = n.hue ?? Math.round(rgbToOklch(hexToRgb(resolve(s).keyHex))[2]);
     return `<h2>グレーの色味は？</h2><p class="why">背景・文字・枠線に使う灰色です。ほんの少し色味を混ぜると、画面全体の印象が整います。</p>
-    <div class="opts">${NEUTRALS.map((n) => {
-      const t = resolve({ ...s, neutral: n.id });
-      const inner = `${mini(t)}<span style="display:grid;grid-template-columns:repeat(6,1fr);gap:2px">${["50", "200", "400", "600", "800", "950"].map((k) => `<span style="height:22px;border-radius:3px;background:${t.gray[k]}"></span>`).join("")}</span><span style="background:#fff;border:1px solid ${t.sem.bd};border-radius:6px;padding:8px 10px;font-size:14px">英単語 基礎<span style="display:block;font-size:12px;color:${t.sem.mut}">最終学習：昨日</span></span></span>`;
-      return opt(s.neutral === n.id, inner, n.t, n.d, n.id === rec ? ["おすすめ"] : []);
-    }).join("")}</div>`;
+    <div class="opts">${NEUTRALS.map((x) => {
+      const t = resolve({ ...s, neutral: x.id });
+      const inner = `${mini(t)}<span style="display:grid;grid-template-columns:repeat(6,1fr);gap:2px">${["50", "200", "400", "600", "800", "950"].map((k) => `<span style="height:22px;border-radius:3px;background:${t.gray[k]}"></span>`).join("")}</span><span style="background:${t.c.surface};border:1px solid ${t.c.bd};border-radius:6px;padding:8px 10px;font-size:14px">英単語 基礎<span style="display:block;font-size:12px;color:${t.c.mut}">最終学習：昨日</span></span></span>`;
+      return opt(s.neutral === x.id, inner, x.t, x.d, x.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>
+    ${customBox(isObj(s.neutral), "色味を自由に指定", field("c-hue", "色相（0〜360）", `type="number" min="0" max="360" step="1" value="${hue}"`) + field("c-chroma", "色の強さ（0〜0.04）", `type="number" min="0" max="0.04" step="0.002" value="${n.c}"`), "色の強さは 0.01 前後がおすすめです。強くしすぎると、灰色に見えなくなります。")}`;
   },
   radius() {
     const rec = recOf().radius;
+    const r = radiusOf(s.radius);
+    const t0 = resolve(s);
     return `<h2>角の丸みは？</h2><p class="why">ボタン・入力欄・カードの角丸をまとめて決めます。入れ子になる部品ほど、外側を大きくしています。</p>
-    <div class="opts">${RADII.map((r) => {
-      const t = resolve({ ...s, radius: r.id });
-      const inner = `<span style="display:grid;gap:8px;padding:12px;background:${t.sem.canvas};border-radius:8px"><span style="background:#fff;border:1px solid ${t.sem.bd};border-radius:${r.lg}px;padding:10px;display:grid;gap:8px"><span style="height:36px;border:1px solid ${t.sem.bdStrong};border-radius:${r.pill ? 999 : r.md}px"></span><span style="height:36px;background:${t.sem.ac};border-radius:${r.pill ? 999 : r.md}px"></span></span></span>`;
-      return opt(s.radius === r.id, inner, r.t, `${r.d}（${r.sm} / ${r.md} / ${r.lg}px）`, r.id === rec ? ["おすすめ"] : []);
-    }).join("")}</div>`;
+    <div class="opts">${RADII.map((x) => {
+      const inner = `<span style="display:grid;gap:8px;padding:12px;background:${t0.c.canvas};border-radius:8px"><span style="background:${t0.c.surface};border:1px solid ${t0.c.bd};border-radius:${x.lg}px;padding:10px;display:grid;gap:8px"><span style="height:36px;border:1px solid ${t0.c.bdStrong};border-radius:${x.pill ? 999 : x.md}px"></span><span style="height:36px;background:${t0.c.ac};border-radius:${x.pill ? 999 : x.md}px"></span></span></span>`;
+      return opt(s.radius === x.id, inner, x.t, `${x.d}（${x.sm} / ${x.md} / ${x.lg}px）`, x.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>
+    ${customBox(isObj(s.radius), "角丸を自由に指定", field("c-rsm", "小（バッジ）px", `type="number" min="0" max="40" value="${r.sm}"`) + field("c-rmd", "中（ボタン・入力欄）px", `type="number" min="0" max="40" value="${r.md}"`) + field("c-rlg", "大（カード）px", `type="number" min="0" max="48" value="${r.lg}"`))}`;
   },
   elev() {
     const rec = recOf().elev;
     return `<h2>面の重なりをどう見せますか？</h2><p class="why">カードやメニューなど、背景から浮いた面の見せ方です。</p>
     <div class="opts">${ELEVS.map((e) => {
       const t = resolve({ ...s, elev: e.id });
-      const inner = `<span style="display:grid;gap:10px;padding:14px;background:${t.sem.canvas};border-radius:8px">${[0, 1].map(() => `<span style="height:44px;background:#fff;border-radius:${t.radius.lg}px;border:${e.border ? `1px solid ${t.sem.bd}` : "1px solid transparent"};box-shadow:${e.shadow}"></span>`).join("")}</span>${e.warn ? `<span class="warn">${esc(e.warn)}</span>` : ""}`;
+      const inner = `<span style="display:grid;gap:10px;padding:14px;background:${t.c.canvas};border-radius:8px">${[0, 1].map(() => `<span style="height:44px;background:${t.c.surface};border-radius:${t.radius.lg}px;border:${e.border ? `1px solid ${t.c.bd}` : "1px solid transparent"};box-shadow:${e.shadow}"></span>`).join("")}</span>${e.warn ? `<span class="warn">${esc(e.warn)}</span>` : ""}`;
       return opt(s.elev === e.id, inner, e.t, e.d, e.id === rec ? ["おすすめ"] : []);
     }).join("")}</div>`;
   },
   done() {
     const t = resolve(s);
     const rows = [
-      ["雰囲気", byId(MOODS, s.mood).t, 0], ["原則", PAIRS.map((p) => (s.pairs[p.id] === p.a.v ? p.a.t : p.b.t)).join("・"), 1],
-      ["書体", t.font.t, 2], ["本文", t.body.t, 3], ["見出し", t.scale.t, 4], ["余白", t.density.t, 5],
-      ["メインの色", t.keyHex, 6], ["グレー", t.neutral.t, 7], ["角丸", t.radius.t, 8], ["影と枠線", t.elev.t, 9],
+      ["雰囲気", moodOf(s.mood).t, 0], ["原則", PAIRS.map((p) => (s.pairs[p.id] === p.a.v ? p.a.t : p.b.t)).join("・"), 1],
+      ["基調", byId(THEMES, t.theme).t, 2], ["書体", t.font.t, 3], ["本文", t.body.t, 4], ["見出し", t.scale.t, 5],
+      ["余白", t.density.t, 6], ["メインの色", t.keyHex, 7], ["グレー", t.neutral.t, 8], ["角丸", t.radius.t, 9], ["影と枠線", t.elev.t, 10],
     ];
-    const checks = [
-      [contrast(t.sem.fg, t.sem.canvas), 4.5, "本文の文字と背景"], [contrast(t.sem.mut, t.sem.canvas), 4.5, "補足の文字と背景"],
-      [contrast(t.sem.ac, "#ffffff"), 4.5, "ボタンの文字とメインの色"], [contrast(t.sem.acText, "#ffffff"), 4.5, "リンクの文字と白い背景"],
-      [contrast(t.sem.bdStrong, "#ffffff"), 3, "入力欄の枠線と白い背景（UI 部品の境目）"],
-    ];
+    const other = t.theme === "light" ? "dark" : "light";
     return `<h2>確認と書き出し</h2><p class="why">右のサンプル画面で全体を確認してください。気になる項目は「直す」から戻れます。</p>
+    ${s.source ? `<p class="note">参考: ${esc(s.source)}</p>` : ""}
     <div class="handoff">
       <p class="sub2" style="margin-top:0">AI に渡す</p>
       <p class="why">ボタンを押して、そのまま AI に貼り付けてください。選んだ結果・Panda CSS の preset・デザイン原則の下書きが、ファイルのパスつきで 1 つにまとまっています。</p>
       <div class="row"><button type="button" class="btn pri" data-copy="bundle">まとめてコピー</button><span class="why" style="margin:0">${FILES.map((f) => `<code>${esc(f.path)}</code>`).join("・")}</span></div>
     </div>
     <dl class="sum">${rows.map(([k, v, i]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd><dd><button type="button" data-go="${i}">直す</button></dd>`).join("")}</dl>
-    <ul class="checks">${checks.map(([v, min, label]) => `<li class="${v >= min ? "ok" : "ng"}">${esc(label)}：${v.toFixed(2)}（基準 ${min} 以上）</li>`).join("")}</ul>
+    <p class="sub2">${t.theme === "light" ? "ライト" : "ダーク"}（基調）での読みやすさ</p>${checkList(t.themes[t.theme].hex)}
+    <p class="sub2">${other === "light" ? "ライト" : "ダーク"}（切り替え用）での読みやすさ</p>${checkList(t.themes[other].hex)}
     <details class="parts"><summary>中身を個別に見る</summary>
     <p class="sub2">${esc(FILES[0].path)}（選んだ結果）</p><p class="why">あとで見直すときは、下の「読み込む」に貼り付けます。</p>
     <div class="code"><button type="button" class="btn" data-copy="json">コピー</button><pre id="out-json"></pre></div>
@@ -486,8 +645,8 @@ const views = {
     <p class="sub2">${esc(FILES[2].path)}（デザイン原則の下書き）</p><p class="why">理由と例は、自分たちの言葉で書き足してください。</p>
     <div class="code"><button type="button" class="btn" data-copy="principles">コピー</button><pre id="out-principles"></pre></div>
     </details>
-    <p class="sub2">以前の結果を読み込む</p>
-    <p class="why">「まとめてコピー」した内容か、<code>${esc(FILES[0].path)}</code> の中身を貼り付けます。</p>
+    <p class="sub2">以前の結果や、参考から起こした値を読み込む</p>
+    <p class="why">「まとめてコピー」した内容か、<code>${esc(FILES[0].path)}</code> の中身を貼り付けます。AI が参考から起こした JSON もここに貼り付けると、見ながら微調整できます。</p>
     <textarea id="import" aria-label="以前の結果を貼り付け" placeholder='{"choices": { ... } }'></textarea>
     <div class="row"><button type="button" class="btn" id="do-import">読み込む</button><span id="import-msg" class="why" role="status"></span></div>`;
   },
@@ -501,35 +660,34 @@ const FILES = [
 ];
 const outputs = () => {
   const t = resolve(s);
-  const choices = { mood: s.mood, pairs: s.pairs, tiebreak: s.tiebreak, font: s.font, body: s.body, scale: s.scale, density: s.density, key: t.keyHex, neutral: s.neutral, radius: s.radius, elev: s.elev };
+  const other = t.theme === "light" ? "dark" : "light";
+  const choices = { mood: s.mood, pairs: s.pairs, tiebreak: s.tiebreak, theme: t.theme, font: s.font, body: s.body, scale: s.scale, density: s.density, key: t.keyHex, neutral: s.neutral, radius: s.radius, elev: s.elev };
+  if (s.source) choices.source = s.source;
+  const semanticColors = Object.fromEntries(Object.entries(SEM_NAMES).map(([k, name]) => [name, { light: t.themes.light.refs[k], dark: t.themes.dark.refs[k] }]));
   const json = {
-    version: 1,
+    version: 2,
     choices,
     tokens: {
-      fonts: { body: t.font.css },
+      theme: t.theme,
+      fonts: { body: t.font.css, ...(t.font.custom ? { googleFont: t.font.custom } : {}) },
       fontSizes: t.sizes,
       lineHeights: { body: t.body.lh, heading: 1.4, caption: 1.6 },
       colors: { accent: t.accent, neutral: t.gray },
-      semanticColors: {
-        "bg.canvas": "neutral.50", "bg.surface": "white", "bg.muted": "neutral.100",
-        "fg.default": "neutral.900", "fg.muted": `neutral.${t.steps.mutStep}`,
-        "border.default": "neutral.200", "border.strong": `neutral.${t.steps.strongStep}`,
-        "accent.default": `accent.${t.steps.acStep}`, "accent.hover": `accent.${t.steps.acHover}`, "accent.fg": "white",
-        "accent.subtle": "accent.100", "accent.subtleFg": `accent.${t.steps.acSubFg}`, "accent.text": `accent.${t.steps.acText}`,
-      },
+      semanticColors,
       spacing: { "inset.sm": t.density.insetSm, "inset.md": t.density.insetMd, "gap.sm": t.density.gapSm, "gap.md": t.density.gapMd, "gap.lg": t.density.gapLg, control: t.density.ctl },
       radii: { sm: t.radius.sm, md: t.radius.md, lg: t.radius.lg, control: t.radius.pill ? 9999 : t.radius.md, card: t.radius.lg },
       elevation: { border: t.elev.border, shadow: t.elev.shadow },
     },
   };
   const v = (x) => `{ value: ${JSON.stringify(x)} }`;
-  const ref = (path) => v(`{colors.${path}}`);
   const ramp = (r) => `{ ${STEP_KEYS.map((k) => `${JSON.stringify(k)}: ${v(r[k])}`).join(", ")} }`;
-  const sc = json.tokens.semanticColors;
-  const sem = (k) => (sc[k] === "white" ? v("#ffffff") : ref(sc[k]));
+  const tok = (ref) => `{colors.${ref}}`;
+  const cond = other === "dark" ? "_dark" : "_light";
+  const sem = (k) => `{ value: { base: ${JSON.stringify(tok(t.themes[t.theme].refs[k]))}, ${cond}: ${JSON.stringify(tok(t.themes[other].refs[k]))} } }`;
+  const fontNote = t.font.custom ? `\n// Font: load "${t.font.custom}" from Google Fonts (or self-host it with @fontsource).` : "";
   const preset = `import { definePreset } from "@pandacss/dev";
 
-// Generated by design-picker.html. Choices: ${JSON.stringify(choices)}
+// Generated by design-picker.html. Base theme: ${t.theme}; the ${other} theme applies under the ${cond} condition.${fontNote}
 export const designPreset = definePreset({
   name: "app-design",
   theme: {
@@ -551,12 +709,12 @@ export const designPreset = definePreset({
       },
       semanticTokens: {
         colors: {
-          bg: { canvas: ${sem("bg.canvas")}, surface: ${sem("bg.surface")}, muted: ${sem("bg.muted")} },
-          fg: { default: ${sem("fg.default")}, muted: ${sem("fg.muted")} },
-          border: { default: ${sem("border.default")}, strong: ${sem("border.strong")} },
+          bg: { canvas: ${sem("canvas")}, surface: ${sem("surface")}, muted: ${sem("muted")} },
+          fg: { default: ${sem("fg")}, muted: ${sem("mut")} },
+          border: { default: ${sem("bd")}, strong: ${sem("bdStrong")} },
           accent: {
-            default: ${sem("accent.default")}, hover: ${sem("accent.hover")}, fg: ${sem("accent.fg")},
-            subtle: ${sem("accent.subtle")}, subtleFg: ${sem("accent.subtleFg")}, text: ${sem("accent.text")},
+            default: ${sem("ac")}, hover: ${sem("acHover")}, fg: ${sem("acFg")},
+            subtle: ${sem("acSub")}, subtleFg: ${sem("acSubFg")}, text: ${sem("acText")},
           },
         },
         spacing: {
@@ -582,7 +740,7 @@ export const designPreset = definePreset({
   const tie = byId(TIEBREAKS, s.tiebreak);
   const principles = `# デザイン原則（下書き）
 
-雰囲気: ${byId(MOODS, s.mood).t}
+雰囲気: ${moodOf(s.mood).t}${s.source ? `\n参考: ${s.source}` : ""}
 
 ${PAIRS.map((p) => {
   const [win, lose] = s.pairs[p.id] === p.a.v ? [p.a, p.b] : [p.b, p.a];
@@ -600,17 +758,18 @@ ${tie.d}。
 ---
 
 ## 選んだ値の記録
+- 基調: ${byId(THEMES, t.theme).t}（${other === "dark" ? "ダーク" : "ライト"}にも切り替えられる）
 - 書体: ${t.font.t}
 - 本文: ${t.body.t}
 - 見出しの倍率: ${t.scale.t}
 - 余白: ${t.density.t}（ボタンの高さ ${t.density.ctl}px）
-- メインの色: ${t.keyHex}（ボタンは accent.${t.steps.acStep}）
+- メインの色: ${t.keyHex}（ライトは ${t.themes.light.refs.ac}、ダークは ${t.themes.dark.refs.ac}）
 - グレー: ${t.neutral.t}
 - 角丸: ${t.radius.t}（${t.radius.sm} / ${t.radius.md} / ${t.radius.lg}px）
 - 影と枠線: ${t.elev.t}
 `;
   const files = { json: JSON.stringify(json, null, 2), preset, principles };
-  const bundle = `design-picker.html でデザインの土台を選びました。次のファイルをこの内容で作成（すでにあれば置き換え）し、preset を panda.config.ts の presets に追加してください。値は変えずに使い、置き場所がプロジェクトの構成と合わない場合だけ、パスを合わせてください。
+  const bundle = `design-picker.html でデザインの土台を選びました。次のファイルをこの内容で作成（すでにあれば置き換え）し、preset を panda.config.ts の presets に追加してください。値は変えずに使い、置き場所がプロジェクトの構成と合わない場合だけ、パスを合わせてください。${t.font.custom ? `書体「${t.font.custom}」は Google Fonts（または @fontsource）から読み込んでください。` : ""}
 
 ${FILES.map((f) => `### ${f.path}\n\n\`\`\`\`${f.lang}\n${files[f.key].trimEnd()}\n\`\`\`\``).join("\n\n")}
 `;
@@ -627,9 +786,8 @@ const render = (stepChanged = false) => {
   const focusIndex = controls().indexOf(document.activeElement);
   stepsEl.innerHTML = STEPS.map((st, i) => `<button type="button" data-go="${i}" class="${s.visited.includes(i) ? "done" : ""}" ${i === s.step ? 'aria-current="step"' : ""}>${esc(st.t)}</button>`).join("");
   const id = STEPS[s.step].id;
-  const last = s.step === STEPS.length - 1;
-  mainEl.innerHTML = `${views[id]()}<div class="nav">${s.step > 0 ? '<button type="button" class="btn" data-go="prev">戻る</button>' : ""}${last ? "" : `<button type="button" class="btn pri" data-go="next">次へ：${esc(STEPS[s.step + 1].t)}</button>`}<a class="tosample" href="#sample">サンプル画面を見る</a></div>`;
-  if (last) {
+  mainEl.innerHTML = `${views[id]()}<div class="nav">${s.step > 0 ? '<button type="button" class="btn" data-go="prev">戻る</button>' : ""}${s.step === DONE ? "" : `<button type="button" class="btn pri" data-go="next">次へ：${esc(STEPS[s.step + 1].t)}</button>`}<a class="tosample" href="#sample">サンプル画面を見る</a></div>`;
+  if (s.step === DONE) {
     const o = outputs();
     document.getElementById("out-json").textContent = o.json;
     document.getElementById("out-preset").textContent = o.preset;
@@ -648,16 +806,28 @@ const render = (stepChanged = false) => {
   save();
 };
 const go = (i) => {
-  s.step = Math.max(0, Math.min(STEPS.length - 1, i));
+  s.step = Math.max(0, Math.min(DONE, i));
   if (!s.visited.includes(s.step)) s.visited.push(s.step);
   render(true);
   window.scrollTo({ top: 0 });
 };
-
-const choose = (field, list, el) => {
-  const index = [...el.parentElement.children].indexOf(el);
-  s[field] = list[index].id;
+const pick = (field, list, el) => {
+  s[field] = list[[...el.parentElement.children].indexOf(el)].id;
   render();
+};
+
+// "この値を使う" in each step's custom box.
+const readCustom = (id) => {
+  const val = (inputId) => document.getElementById(inputId)?.value ?? "";
+  const n = (inputId) => Number.parseFloat(val(inputId));
+  switch (id) {
+    case "font": return ["font", clean.font({ custom: val("c-font") }), "Google Fonts の書体名を英字で入れてください（例: Shippori Mincho）。"];
+    case "body": return ["body", clean.body({ size: n("c-size"), lh: n("c-lh") }), "数字を入れてください。"];
+    case "scale": return ["scale", clean.scale({ ratio: n("c-ratio") }), "数字を入れてください。"];
+    case "neutral": return ["neutral", clean.neutral({ hue: n("c-hue"), chroma: n("c-chroma") }), "数字を入れてください。"];
+    case "radius": return ["radius", clean.radius({ sm: n("c-rsm"), md: n("c-rmd"), lg: n("c-rlg") }), "数字を入れてください。"];
+    default: return [null, undefined, ""];
+  }
 };
 
 mainEl.addEventListener("click", async (e) => {
@@ -671,11 +841,22 @@ mainEl.addEventListener("click", async (e) => {
   }
   const copyBtn = target.closest("[data-copy]");
   if (copyBtn) {
-    const o = outputs();
-    const text = o[copyBtn.getAttribute("data-copy")];
+    const text = outputs()[copyBtn.getAttribute("data-copy")];
+    const label = copyBtn.textContent;
     try { await navigator.clipboard.writeText(text); copyBtn.textContent = "コピーしました"; }
-    catch { copyBtn.textContent = "選択してコピーしてください"; }
-    setTimeout(() => { copyBtn.textContent = "コピー"; }, 1800);
+    catch { copyBtn.textContent = "コピーできませんでした。中身を個別に選択してください"; }
+    setTimeout(() => { copyBtn.textContent = label; }, 1800);
+    return;
+  }
+  if (target.closest("[data-custom=apply]")) {
+    const [field, value, error] = readCustom(STEPS[s.step].id);
+    if (field && value !== undefined) {
+      s[field] = value;
+      render();
+    } else {
+      const msg = target.closest(".custom")?.querySelector("[data-custom-msg]");
+      if (msg) msg.textContent = error;
+    }
     return;
   }
   if (target.closest("#do-import")) {
@@ -684,16 +865,9 @@ mainEl.addEventListener("click", async (e) => {
       const raw = document.getElementById("import").value;
       const block = raw.match(/`{3,}json\s*\n([\s\S]*?)\n`{3,}/);
       const data = JSON.parse(block ? block[1] : raw);
-      const c = data.choices ?? data;
-      const pick = (list, v) => (list.some((x) => x.id === v) ? v : undefined);
-      s = {
-        ...s,
-        mood: pick(MOODS, c.mood) ?? s.mood, tiebreak: pick(TIEBREAKS, c.tiebreak) ?? s.tiebreak,
-        pairs: { ...s.pairs, ...(typeof c.pairs === "object" && c.pairs ? Object.fromEntries(PAIRS.filter((p) => [p.a.v, p.b.v].includes(c.pairs[p.id])).map((p) => [p.id, c.pairs[p.id]])) : {}) },
-        font: pick(FONTS, c.font) ?? s.font, body: pick(BODIES, c.body) ?? s.body, scale: pick(SCALES, c.scale) ?? s.scale,
-        density: pick(DENSITIES, c.density) ?? s.density, key: isHex(c.key) ? c.key.toLowerCase() : s.key,
-        neutral: pick(NEUTRALS, c.neutral) ?? s.neutral, radius: pick(RADII, c.radius) ?? s.radius, elev: pick(ELEVS, c.elev) ?? s.elev,
-      };
+      const c = isObj(data.choices) ? data.choices : data;
+      s = { ...applyChoices(s, c), step: s.step, visited: s.visited };
+      if (!has(MOODS, s.mood) && c.mood !== "custom") s.mood = "custom";
       render();
       document.getElementById("import-msg").textContent = "読み込みました。";
     } catch {
@@ -709,21 +883,23 @@ mainEl.addEventListener("click", async (e) => {
   const pairBox = o.closest("[data-pair]");
   if (pairBox) {
     const p = PAIRS.find((x) => x.id === pairBox.getAttribute("data-pair"));
-    const index = [...pairBox.children].indexOf(o);
-    s.pairs[p.id] = index === 0 ? p.a.v : p.b.v;
+    s.pairs[p.id] = [...pairBox.children].indexOf(o) === 0 ? p.a.v : p.b.v;
     render();
     return;
   }
-  if (o.closest("[data-tie]")) { choose("tiebreak", TIEBREAKS, o); return; }
+  if (o.closest("[data-tie]")) { pick("tiebreak", TIEBREAKS, o); return; }
   if (id === "mood") {
     const m = MOODS[[...o.parentElement.children].indexOf(o)];
     s.mood = m.id;
+    s.source = "";
+    s.pvTheme = null;
     Object.assign(s, m.rec);
     render();
     return;
   }
-  const map = { font: FONTS, body: BODIES, scale: SCALES, density: DENSITIES, neutral: NEUTRALS, radius: RADII, elev: ELEVS };
-  if (map[id]) choose(id, map[id], o);
+  if (id === "theme") s.pvTheme = null;
+  const lists = { theme: THEMES, font: FONTS, body: BODIES, scale: SCALES, density: DENSITIES, neutral: NEUTRALS, radius: RADII, elev: ELEVS };
+  if (lists[id]) pick(id, lists[id], o);
 });
 mainEl.addEventListener("input", (e) => {
   if (e.target instanceof HTMLInputElement && e.target.id === "keypick" && isHex(e.target.value)) {
@@ -738,9 +914,24 @@ mainEl.addEventListener("input", (e) => {
 mainEl.addEventListener("change", (e) => {
   if (e.target instanceof HTMLInputElement && e.target.id === "keypick") render();
 });
+mainEl.addEventListener("keydown", (e) => {
+  // Enter in a custom field applies it.
+  if (e.key === "Enter" && e.target instanceof HTMLInputElement && e.target.closest(".custom")) {
+    e.preventDefault();
+    e.target.closest(".custom")?.querySelector("[data-custom=apply]")?.click();
+  }
+});
 stepsEl.addEventListener("click", (e) => {
   const b = e.target instanceof Element ? e.target.closest("[data-go]") : null;
   if (b) go(Number(b.getAttribute("data-go")));
+});
+pvt.addEventListener("click", (e) => {
+  const b = e.target instanceof Element ? e.target.closest("[data-pvt]") : null;
+  if (!b) return;
+  const view = b.getAttribute("data-pvt");
+  s.pvTheme = view === resolve(s).theme ? null : view;
+  applyPreview();
+  save();
 });
 
 render();
