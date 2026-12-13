@@ -1,11 +1,9 @@
 import { RuleTester } from "oxlint/plugins-dev";
-import { describe, it } from "vitest";
 
-// Run RuleTester cases as Vitest tests.
-RuleTester.describe = describe;
-RuleTester.it = it;
-
-/** A RuleTester for TSX files, shared by the rule tests. */
+/**
+ * A RuleTester for TSX files, shared by the rule tests. The `unit` Vitest project turns on
+ * globals, so RuleTester finds Vitest's `describe` and `it` by itself
+ */
 export const ruleTester = new RuleTester({
   languageOptions: { parserOptions: { lang: "tsx" } },
 });

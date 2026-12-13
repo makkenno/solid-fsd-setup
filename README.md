@@ -25,9 +25,11 @@ skills/solid-fsd-setup/
 │   ├── architecture.md          # FSD、Pages First、ルーティング、データ取得の置き場所
 │   ├── coding-policies.md       # Valibot、データ取得、t3-env、Temporal、Paraglide
 │   ├── design-system.md         # トークン、レシピ、部品、モーション、独自 lint ルール
-│   └── testing.md               # Vitest、Storybook、PBT、Mutation Testing
+│   ├── testing.md               # Vitest、Storybook、PBT、Mutation Testing
+│   └── deploy-cloudflare.md     # 公開（任意）: Cloudflare Workers と cf
 ├── scripts/
-│   └── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し
+│   ├── find-similar-jsx.ts      # 似た JSX とスタイルの洗い出し（入口）
+│   └── find-similar-jsx/        # 入口が読むモジュール
 └── templates/
     └── tools/oxlint/ui-rules/   # UI の独自 lint ルール（実装とテスト）
 ```

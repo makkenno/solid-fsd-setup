@@ -20,8 +20,9 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
 | `references/design-system.md` | トークン、レシピ、部品、読み込み中の表示、モーション、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
 | `references/testing.md` | Vitest、Storybook、PBT、Mutation Testing |
+| `references/deploy-cloudflare.md` | 公開（任意）。Cloudflare Workers の静的アセットに、`cf` で公開する手順 |
 | `templates/tools/oxlint/ui-rules/` | UI の独自 lint ルール 5 つの実装とテスト。プロジェクトの `tools/oxlint/ui-rules/` にコピーして使う（`references/design-system.md` を参照） |
-| `scripts/find-similar-jsx.ts` | 似た JSX とスタイルを洗い出すスクリプト。プロジェクトの `scripts/` にコピーして使う（`references/tooling.md` を参照） |
+| `scripts/find-similar-jsx.ts` と `scripts/find-similar-jsx/` | 似た JSX とスタイルを洗い出すスクリプト（入口のファイルと、それが読むモジュールのフォルダ）。両方をプロジェクトの `scripts/` にコピーして使う（`references/tooling.md` を参照） |
 
 ## 技術スタック
 
@@ -66,11 +67,14 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 比較項目: Solid 2.0 対応版のバージョンと公開日、主要部品（Dialog、Popover、Menu、Select、Combobox、Tabs、Toast、Tooltip、フォーム系、DatePicker）の有無、メンテナンス状況、スタイル用のフック（`data-*` 属性など）、既知の制約、Temporal との組み合わせやすさ。
 
 補足:
-- 2026年12月時点では、Park UI（Ark UI）は Solid 2.0 に非対応、Kobalte 2 は対応済み。現時点の状況を確認して報告に含める。
+- 2026年12月時点で、Solid 2.0 に対応し、上の主要部品がそろう headless のライブラリは Kobalte 2 だった。現時点の状況を確認して報告に含める。
+  - Ark UI（Park UI）と corvu は、Solid 2.0 に対応していなかった。
+  - Terracotta は Solid 2.0 に対応していたが、部品がどこまでそろうかは確認していない。候補に入れる場合は、主要部品の有無を調べる。
 - Park UI の Panda preset を、ほかの headless ライブラリと組み合わせて使えるかも検討する。
 
 ### 3. 基盤をセットアップする
 `references/tooling.md` と `references/architecture.md` に従って、ツールチェーン、TypeScript、ディレクトリ構成、品質ツール、Git フック、CI を整える。
+- Git フックを有効にする前に、`references/tooling.md` の「Git フックを有効にする前の確認」を確かめ、有効にするかをユーザーに聞く。
 
 ### 4. 方針を実装に落とす
 `references/coding-policies.md` と `references/design-system.md` に従って、Valibot、TanStack Query、t3-env、Temporal、Paraglide、デザインシステム（preset、トークン、レシピ、`shared/ui`）を用意する。
@@ -110,12 +114,15 @@ pnpm check           # lint（命名規則を含む） / format チェック / t
 
 完了条件:
 1. `pnpm check` と `pnpm size` がエラーなしで通る。
-2. コミット時に Git フック（`vp staged`）が動く。
+2. Git フックを有効にするとユーザーが決めた場合は、コミット時に `vp staged` が動く。有効にしない場合も、`vp staged` を手で実行できる。
 3. サンプルとして次を作る。
    - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、TanStack Query と MSW のモック API、Temporal の日付表示、読み込み中のスケルトンを使う）。見た目はすべて `shared/ui` の部品で作り、ページの `css()` には配置と余白しか書かない
    - その Page のテストと、play 関数つきのストーリーをコロケーションして置く
    - PBT を使ったテストを1つ（branded type か日付のロジック）
 4. ライブラリの互換性の確認結果と、RC 版などで固定したバージョンの一覧を報告する。
+
+### 8. 公開する（任意）
+公開先を Cloudflare Workers にする場合は、`references/deploy-cloudflare.md` に従う。ほかの公開先を使う場合や、まだ公開しない場合は、この手順を飛ばしてよい。
 
 ## この構成に含めないもの
 Playwright による E2E テスト、ビジュアルリグレッションテスト、エラー監視。

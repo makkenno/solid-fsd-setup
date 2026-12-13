@@ -116,7 +116,7 @@
 ### 導入
 1. スキルの `templates/tools/oxlint/ui-rules/` を、プロジェクトの `tools/oxlint/ui-rules/` にそのままコピーする。
 2. devDependencies に `@oxlint/plugins`（ルールの型と `defineRule`）と `oxlint`（テストで使う `oxlint/plugins-dev` の RuleTester）を追加する。Vite+ が同梱する Oxlint と、追加する `oxlint` のバージョンをそろえる。
-3. Vitest の `unit` project の対象に `tools/**/*.test.ts` を含め、`pnpm test` でルールのテストも実行する。
+3. Vitest の `unit` project の対象に `tools/**/*.test.ts` を含め、`pnpm test` でルールのテストも実行する。`unit` project では `globals: true` にする。RuleTester は、グローバルの `describe` と `it` を見つけて Vitest のテストとして動く（`vite-plus/test` から読み込んで RuleTester に代入する書き方は、型を使う lint に通らないため）。
 4. Vite+ の `lint` 設定に登録する。
 
 ```ts

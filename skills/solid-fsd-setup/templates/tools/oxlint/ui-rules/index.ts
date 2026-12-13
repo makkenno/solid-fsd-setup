@@ -7,6 +7,7 @@
  * Rules:
  *   ui/loading-requires-skeleton               <Loading> needs a skeleton fallback
  *   ui/no-conditional-overlay                  overlays open with `open`, not by mounting
+ *
  *   ui/prefer-focus-visible                    `_focusVisible` instead of `_focus`
  *   ui/no-hover-interaction                    no hover event handlers
  *   ui/no-visual-styles-outside-design-system  only layout and spacing outside shared/ui

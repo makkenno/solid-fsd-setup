@@ -25,6 +25,8 @@
 
 ## ルーティング（TanStack Router）
 - ルート定義は `src/app/routes/` に置く（ファイルベースルーティング）。
+- ファイルからルートを作る TanStack のプラグイン（`@tanstack/router-plugin/vite` の `tanstackRouter`、`target: "solid"`）は、Solid 2.0 用の Vite プラグイン（`@solidjs/vite-plugin`）と組み合わせても動いた（2026年12月時点）。`plugins` では `tanstackRouter` を Solid のプラグインより前に置く。
+- 2026年12月時点の `@tanstack/solid-router` の Solid 2.0 用 RC（2.0.0-rc.12）は、Solid 1 用のパッケージ（`@solidjs/meta` など）への依存を宣言しているため、インストールのときに pnpm が peer の警告を出す。アプリからは読み込まないので、動きには影響しない。警告を消すために依存を足したり、版を下げたりしない。
 - ルートファイルは薄く保つ。中身は次のものだけにする。
   - `pages` のスライスを読み込むこと
   - search params とパスパラメータの Valibot スキーマ
@@ -36,4 +38,4 @@
 - TanStack Query の `QueryClient` と Provider は `app` レイヤーに置く。
 - クエリの定義（`queryOptions`）と mutation は、まずそれを使うページの `pages/<page>/api` に置く。
 - ほかのページでも同じものを使い始めたら、`entities/<entity>/api` に切り出す（Pages First の原則のとおり）。
-- ルートの `loader` は、`pages` のスライスの公開 API から `queryOptions` を読み込んで先読みする。
+- ルートの `loader` は、`pages` のスライスの公開 API から `queryOptions` を読み込んで先読みする。先読みは待たず、失敗はページの `<Errored>` に出す（`references/coding-policies.md` の「loader での先読み」を参照）。

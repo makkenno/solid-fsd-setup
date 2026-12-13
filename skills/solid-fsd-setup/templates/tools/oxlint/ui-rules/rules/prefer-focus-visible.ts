@@ -2,8 +2,8 @@ import { defineRule } from "@oxlint/plugins";
 
 import { keyNameOf } from "../lib/ast.ts";
 
-/** `:focus` as a whole selector part, not `:focus-visible` or `:focus-within`. */
-const PLAIN_FOCUS_SELECTOR = /:focus(?![\w-])/;
+/** `:focus` as a whole selector part, not `:focus-visible` or `:focus-within` */
+const PLAIN_FOCUS_SELECTOR = /:focus(?![\w-])/u;
 
 /**
  * Focus styles must use `_focusVisible`, so the focus ring appears for keyboard users only.
@@ -12,16 +12,19 @@ const PLAIN_FOCUS_SELECTOR = /:focus(?![\w-])/;
 export const preferFocusVisible = defineRule({
   meta: {
     type: "suggestion",
-    docs: { description: "Use `_focusVisible` instead of `_focus` in Panda styles." },
+    docs: {
+      description: "Use `_focusVisible` instead of `_focus` in Panda styles.",
+    },
     messages: {
-      focus: "{{key}} ではなく _focusVisible（&:focus-visible）を使ってください。フォーカスの表示はキーボード操作のときだけ出します。",
+      focus:
+        "{{key}} ではなく _focusVisible（&:focus-visible）を使ってください。フォーカスの表示はキーボード操作のときだけ出します。",
     },
     schema: [],
   },
   create(context) {
     return {
       Property(node) {
-        // Only style objects, not destructuring patterns such as `const { _focus } = props`.
+        // Only style objects, not destructuring patterns such as `const { _focus } = props`
         if (node.parent.type !== "ObjectExpression") {
           return;
         }

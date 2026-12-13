@@ -20,7 +20,7 @@ Solid 2.0 は非同期処理を本体の機能として持っている。キャ�
 ### 使い分け
 | 場面 | やり方 |
 |---|---|
-| ページを開いたときに必要なデータ | TanStack Router の `loader` で、TanStack Query に先読みさせる（`ensureQueryData` など） |
+| ページを開いたときに必要なデータ | TanStack Router の `loader` で、TanStack Query に先読みさせる（下の「loader での先読み」） |
 | 画面の中で読むデータ（キャッシュを共有したい） | TanStack Query のクエリ |
 | その部品の中だけで使う、使い捨てのデータ | Solid 本体の非同期 `createMemo` |
 | 更新 | TanStack Query の mutation か、Solid 本体の `action` + `createOptimistic` / `createOptimisticStore` |
@@ -32,6 +32,29 @@ Solid 2.0 は非同期処理を本体の機能として持っている。キャ�
 - クエリのキーと `queryFn` は `queryOptions` としてまとめ、置き場所は `references/architecture.md` の「データ取得の置き場所」に従う。
 - API は MSW でモックし、Storybook とテストで同じハンドラーを使う。
 - TanStack Query の Solid 2.0 対応版が RC の場合は、バージョンを完全に固定する。
+
+### loader での先読み
+2026年12月時点の `@tanstack/solid-query` の Solid 2.0 用 RC（6.0.0-rc.6）では、`prefetchQuery` と `ensureQueryData` が非推奨になっている。代わりに `queryClient.query()` を使い、次の形で先読みする。
+- loader は先読みを**待たない**（`await` も `return` もしない）。画面はすぐに切り替わり、ページの `<Loading>` がスケルトンを出す。
+- 失敗は `.catch(noop)` で loader の中では握りつぶす。同じクエリをページの `useQuery` が読むので、失敗はルーターのエラー画面ではなく、ページの `<Errored>`（`ErrorState` と再試行のボタン）に出る。
+
+```tsx
+// src/app/routes/users/index.tsx
+import { noop } from "@tanstack/solid-query";
+import { createFileRoute } from "@tanstack/solid-router";
+
+import { usersQuery, UsersPage } from "@/pages/users";
+
+export const Route = createFileRoute("/users/")({
+  component: UsersPage,
+  loader: ({ context }) => {
+    context.queryClient.query(usersQuery).catch(noop);
+  },
+});
+```
+
+- `queryClient` は、ルートのルート（`__root.tsx`）で `createRootRouteWithContext<{ queryClient: QueryClient }>()` を使い、ルーターの context として渡す。
+- インストールした版で、非推奨の API と推奨の書き方を型定義（`@deprecated` のコメント）で確かめる。
 
 ## 環境変数（t3-env）
 - t3-env（`@t3-oss/env-core`）+ Valibot で `src/shared/config/env.ts` に定義し、起動時に検証する。
@@ -48,6 +71,14 @@ Solid 2.0 は非同期処理を本体の機能として持っている。キャ�
 - **タイムゾーンは定数として `src/shared/config` に置く**（デフォルトは `Asia/Tokyo`。プロジェクトに合わせて変更する）。ブラウザのタイムゾーン（`Temporal.Now.timeZoneId()`）には頼らない。
 - API とは ISO 8601 文字列でやり取りし、Valibot のスキーマで Temporal の型に変換する。
 - 表示には、`Intl.DateTimeFormat`（`timeZone` を指定）と、i18n のロケールを組み合わせる。
+  - `Intl.DateTimeFormat` の `format()` には、Temporal の値ではなく、**エポックからのミリ秒（`instant.epochMilliseconds`）を渡す**。`Date` は使わない。
+  - 2026年12月時点の Node（26.15）の Temporal では、Temporal の値を `format()` に渡したり `toLocaleString()` を使ったりすると、`dateStyle` が無視された（`dateStyle: "long"` でも `2026/12/13` の形になる）。ミリ秒を渡すと、指定どおりに整形される。
+
+```ts
+const formatDate = (instant: Temporal.Instant, locale: string): string =>
+  new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: appTimeZone })
+    .format(instant.epochMilliseconds);
+```
 - 「現在時刻」は `Temporal.Now` を直接呼ばず、`shared/lib` に置いた時計関数を通して取得する。テストで時刻を固定できるようにするため。
 - テストはタイムゾーンを `UTC` にして実行し、システムのタイムゾーンに依存したコードを検出できるようにする。
 
