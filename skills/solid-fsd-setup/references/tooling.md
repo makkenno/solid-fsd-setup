@@ -126,6 +126,7 @@ overrides: [
 - `Date` の使用を禁止する（外部ライブラリとのやり取りに必要な境界だけ例外）。
 - `import.meta.env` の直接参照を禁止する（`src/shared/config/env.ts` だけ例外）。
 - headless UI ライブラリを `shared/ui` の外から import することを禁止する（`no-restricted-imports`）。
+- アイコンは `~icons/tabler/*` だけを許可し、ほかのアイコン集（`~icons/<tabler 以外>/*`）と、アイコンのパッケージ（`@tabler/icons-solidjs`、`lucide-solid`、`@lucide/solid` など）の import を禁止する（`no-restricted-imports` の `patterns`）。
 - `style` カテゴリはまとめて有効にせず、次のルールだけ個別に有効にする。
   - `no-nested-ternary`: 三項演算子の入れ子を禁止する
   - `typescript/consistent-type-definitions`: 型の定義を `type` にそろえる（Valibot の `InferOutput` などと書き方をそろえるため）。`src/app/router.ts` だけ例外（上の「最初から決めておく設定」）

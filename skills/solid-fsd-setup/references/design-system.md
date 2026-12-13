@@ -27,10 +27,24 @@
 | `ErrorState` | エラーの文言と「再試行」ボタン。`<Errored>` の fallback で使う |
 | `EmptyState` | 0 件のときの表示 |
 | `Skeleton` | 読み込み中の表示（下の「読み込み中の表示」を参照） |
+| `Icon` | アイコンの表示。サイズは variant で選ぶ（下の「アイコン」を参照） |
 | `Button`、`TextField` などの操作部品 | 選んだ headless ライブラリを包んだもの |
 
 - 新しい見た目が必要になったら、ページに書かずに、ここに部品とレシピを足す。足した部品はストーリーを用意する。
 - `shared/ui/index.ts` の公開一覧を見れば、使える部品が分かるようにしておく。
+
+## アイコン
+- **unplugin-icons** を Vite のプラグインとして使い、`compiler: 'solid'` を指定する。アイコンのデータは Iconify の **Tabler**（`@iconify-json/tabler`）だけを入れる。
+  - unplugin-icons は SVG を JSX として出力し、Solid のコンパイラが変換するため、Solid のバージョンに左右されない。
+  - Tabler 公式の Solid 版（`@tabler/icons-solidjs`）は、2026年12月時点で Solid 2.0 に非対応のため使わない（対応状況はセットアップ時に確認する）。
+  - 型は `tsconfig.json` の `types` に `unplugin-icons/types/solid` を追加する。
+- アイコンは `import IconHome from "~icons/tabler/home";` のように読み込む。**Tabler 以外のアイコン集は使わない**（線の太さや絵柄がばらつくため。lint で強制）。
+- アイコンは、`shared/ui` の `Icon` 部品を通して表示する。
+  - `Icon` は、アイコンの部品と、サイズの variant（`sm` / `md` / `lg` など）を受け取る。サイズはトークンで定義し、レシピで指定する。
+  - 色は指定せず、周りの文字の色（`currentColor`）を受け継ぐ。色を変えたいときは、`Text` や `Button` など親の部品の `tone` で変える。
+  - アイコン側の `width` / `height` / `color` などの props を、ページから直接使わない。
+  - 意味のあるアイコン（ボタンの中のアイコンだけ、など）には `label` を必須にし、`aria-label` を付ける。飾りのアイコンには `aria-hidden` を付ける。
+- unplugin-icons の標準のサイズ（`1.2em`）は使わず、`Icon` のレシピのサイズに統一する（`scale: 0` などで標準のサイズを外せるかをセットアップ時に確認する）。
 
 ## 読み込み中の表示
 - 読み込み中の表示は**スケルトン**にする。スピナーや「読み込み中…」の文字は使わない。
