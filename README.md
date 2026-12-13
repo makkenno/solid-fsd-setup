@@ -28,9 +28,26 @@ skills/solid-fsd-setup/
     └── testing.md               # Vitest、Storybook、PBT、Mutation Testing
 ```
 
-## 使い方
+## インストール
 
-### Claude Code
+### npx（おすすめ）
+
+[skills CLI](https://github.com/vercel-labs/skills) を使うと、Claude Code、Codex、Cursor などのエージェントにまとめてインストールできます。
+
+```sh
+# 対話形式でインストール先のエージェントを選ぶ
+npx skills add makkenno/solid-fsd-setup
+
+# Claude Code に、ユーザー単位（全プロジェクト共通）でインストールする
+npx skills add makkenno/solid-fsd-setup -g -a claude-code
+
+# 確認なしでインストールする
+npx skills add makkenno/solid-fsd-setup -g -a claude-code -y
+```
+
+`-g` を付けないと、今いるプロジェクトのディレクトリにインストールされます（チームで共有する場合はこちら）。
+
+### 手動でコピーする
 
 `skills/solid-fsd-setup/` を、プロジェクトの `.claude/skills/` か、ユーザー単位の `~/.claude/skills/` にコピーします。
 
@@ -39,13 +56,17 @@ git clone https://github.com/makkenno/solid-fsd-setup.git
 cp -r solid-fsd-setup/skills/solid-fsd-setup ~/.claude/skills/
 ```
 
-そのうえで「Solid 2.0 + FSD でプロジェクトをセットアップして」のように依頼すると、スキルが使われます。
+## 使い方
 
-### そのほかのエージェント
+インストール後、エージェントに「Solid 2.0 + FSD でプロジェクトをセットアップして」のように依頼すると、スキルが使われます。
 
-`SKILL.md` と `references/` を、そのままエージェントへの指示として渡しても使えます。
+スキルに対応していないエージェントでも、`SKILL.md` と `references/` をそのまま指示として渡せば使えます。
 
 ## 注意
 
 - 内容は 2026年12月時点の情報に基づいています。Solid 2.0 は正式版が出たばかりで、周辺ライブラリの対応状況が変わりやすいため、スキルの最初の手順で互換性を確認させるようにしています。
 - タイムゾーン（デフォルトは `Asia/Tokyo`）や i18n の対応言語（`ja` / `en`）は、プロジェクトに合わせて変更してください。
+
+## ライセンス
+
+[MIT](./LICENSE)
