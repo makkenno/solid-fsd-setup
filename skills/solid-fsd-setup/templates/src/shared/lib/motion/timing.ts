@@ -3,11 +3,7 @@ import { token } from "styled-system/tokens";
 /** The `durations` tokens that motion in script uses */
 export type MotionDuration = "base" | "exit" | "fast";
 
-/**
- * The timing of the design system's `durations` token `duration` with EaseOutQuint, for the Web
- * Animations API
- */
-const timing = (duration: MotionDuration): KeyframeAnimationOptions => ({
+const tokenTiming = (duration: MotionDuration): KeyframeAnimationOptions => ({
   duration: Number(token(`durations.${duration}`).replace("ms", "")),
   easing: token("easings.outQuint"),
 });
@@ -27,5 +23,5 @@ export const play = (
   duration: MotionDuration
 ): Animation | undefined =>
   typeof element.animate === "function"
-    ? element.animate(keyframes, timing(duration))
+    ? element.animate(keyframes, tokenTiming(duration))
     : undefined;

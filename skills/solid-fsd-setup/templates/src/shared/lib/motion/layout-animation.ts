@@ -20,6 +20,19 @@ export const motionId = (id: string, kind: MotionKind = "item") => ({
   [kindAttribute]: kind,
 });
 
+export type LayoutAnimation = Readonly<{
+  /** Wraps a function that changes what is shown so that the change animates */
+  animate: <Args extends unknown[]>(
+    change: (...args: Args) => void
+  ) => (...args: Args) => void;
+  /**
+   * Makes the next change move the element marked `id` from a box whose top left corner is at
+   * `point` instead of from where it is laid out, such as an item dropped where the pointer let
+   * it go
+   */
+  placeFrom: (id: string, point: Readonly<{ x: number; y: number }>) => void;
+}>;
+
 type Snapshot = Readonly<{
   element: HTMLElement;
   kind: MotionKind;
@@ -53,8 +66,7 @@ const measure = (): Map<string, Snapshot> => {
 const isHtmlElement = (node: Node): node is HTMLElement =>
   node.nodeType === Node.ELEMENT_NODE && "style" in node;
 
-/** A copy of an element that has gone, left where it was while it fades out */
-const leaveGhost = (snapshot: Snapshot) => {
+const leaveFadingCopy = (snapshot: Snapshot) => {
   const ghost = snapshot.element.cloneNode(true);
   if (!isHtmlElement(ghost)) {
     return;
@@ -121,18 +133,12 @@ const slide = (element: Element, offset: Offset) =>
         "base"
       );
 
-/** Whether `id` or one of the marked elements around it is in `ids` */
-const within = (
+const hasParentAmong = (
   ids: ReadonlySet<string>,
   snapshot: Snapshot | undefined
 ): boolean => snapshot?.parentId !== undefined && ids.has(snapshot.parentId);
 
-/**
- * Moves the marked elements from where they were (`before`) to where the change put them
- * (`after`): FLIP. Each slides by its own offset less the one its marked parent already slides
- * by, so an item inside a moving group moves with the group
- */
-const animateChange = (
+const flipChange = (
   before: ReadonlyMap<string, Snapshot>,
   after: ReadonlyMap<string, Snapshot>,
   origins: ReadonlyMap<string, DOMRect>,
@@ -147,7 +153,7 @@ const animateChange = (
     if (was === undefined) {
       entered.add(id);
       offsets.set(id, parent);
-      if (!within(entered, now)) {
+      if (!hasParentAmong(entered, now)) {
         enter(now);
       }
       continue;
@@ -172,8 +178,8 @@ const animateChange = (
   for (const [id, was] of before) {
     if (!after.has(id)) {
       gone.add(id);
-      if (!within(gone, was)) {
-        leaveGhost(was);
+      if (!hasParentAmong(gone, was)) {
+        leaveFadingCopy(was);
       }
     }
   }
@@ -186,7 +192,7 @@ const animateChange = (
  * copies of the ones that went. A change that comes while elements still move starts from
  * where they are on screen, so nothing jumps and input is never held back
  */
-export const createLayoutAnimation = () => {
+export const createLayoutAnimation = (): LayoutAnimation => {
   const slides = new WeakMap<Element, Animation>();
   const origins = new Map<string, DOMRect>();
   let depth = 0;
@@ -206,7 +212,7 @@ export const createLayoutAnimation = () => {
     } finally {
       depth -= 1;
     }
-    animateChange(before, measure(), origins, slides);
+    flipChange(before, measure(), origins, slides);
     origins.clear();
   };
   return {
@@ -217,12 +223,7 @@ export const createLayoutAnimation = () => {
           change(...args);
         });
       },
-    /**
-     * Makes the next change move the element marked `id` from a box whose top left corner is at
-     * `point` instead of from where it is laid out, such as an item dropped where the pointer let
-     * it go
-     */
-    placeFrom: (id: string, point: Readonly<{ x: number; y: number }>) => {
+    placeFrom: (id, point) => {
       const element = document.querySelector(
         `[${idAttribute}="${CSS.escape(id)}"]`
       );
@@ -233,5 +234,3 @@ export const createLayoutAnimation = () => {
     },
   };
 };
-
-export type LayoutAnimation = ReturnType<typeof createLayoutAnimation>;

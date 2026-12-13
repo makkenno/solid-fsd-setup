@@ -57,9 +57,14 @@ beforeEach(() => {
   played = [];
   lessMotion(false);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-    function rect(this: HTMLElement) {
-      const index = [...(this.parentElement?.children ?? [])].indexOf(this);
-      return new DOMRect(0, index * rowHeight, 200, rowHeight);
+    function rect(this: HTMLElement): DOMRect {
+      const parent = this.parentElement;
+      const index = [...(parent?.children ?? [])].indexOf(this);
+      const parentTop =
+        parent === null || parent === document.body
+          ? 0
+          : parent.getBoundingClientRect().top;
+      return new DOMRect(0, parentTop + index * rowHeight, 200, rowHeight);
     }
   );
   Object.defineProperty(Element.prototype, "animate", {
@@ -88,6 +93,12 @@ const item = (id: string) => {
   for (const [name, value] of Object.entries(motionId(id))) {
     element.setAttribute(name, value);
   }
+  return element;
+};
+
+const group = (id: string, ...childIds: string[]) => {
+  const element = item(id);
+  element.append(...childIds.map((childId) => item(childId)));
   return element;
 };
 
@@ -176,6 +187,38 @@ describe("createLayoutAnimation: moving", () => {
     const first = firstOn(byId("a"));
     move();
     expect(first.animation.cancel).toHaveBeenCalledOnce();
+  });
+});
+
+describe("createLayoutAnimation: groups", () => {
+  it("moves an item inside a moving group with the group, without a slide of its own", () => {
+    const parent = list();
+    parent.append(group("a", "a1"), group("b", "b1"));
+    createLayoutAnimation().animate(() => {
+      parent.append(byId("a"));
+    })();
+    expect(firstOn(byId("a")).keyframes[0]).toStrictEqual({
+      transform: `translate(0px, ${-rowHeight}px)`,
+    });
+    expect(playedOn(byId("a1"))).toHaveLength(0);
+  });
+
+  it("grows a new group in as one, not each item inside it", () => {
+    const parent = list("a");
+    createLayoutAnimation().animate(() => {
+      parent.append(group("b", "b1"));
+    })();
+    expect(playedOn(byId("b"))).toHaveLength(1);
+    expect(playedOn(byId("b1"))).toHaveLength(0);
+  });
+
+  it("fades out one copy of a removed group, not one for each item inside it", () => {
+    const parent = list();
+    parent.append(group("a", "a1"), group("b", "b1"));
+    createLayoutAnimation().animate(() => {
+      byId("a").remove();
+    })();
+    expect(document.querySelectorAll("body > [aria-hidden]")).toHaveLength(1);
   });
 });
 
