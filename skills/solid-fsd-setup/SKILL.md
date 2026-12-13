@@ -38,7 +38,7 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | 環境変数 | t3-env（`@t3-oss/env-core`）+ Valibot |
 | 日付 | Temporal API + `temporal-polyfill` |
 | i18n | Paraglide JS |
-| Lint / Format | Ultracite（Oxlint + Oxfmt）+ `@pandacss/eslint-plugin`（Oxlint 用の入口） |
+| Lint / Format | Ultracite（Oxlint + Oxfmt、Solid preset、anti-slop preset）+ `@pandacss/eslint-plugin`（Oxlint 用の入口）+ `eslint-plugin-no-comment-slop` |
 | 構成チェック | steiger、ls-lint、knip |
 | テスト | Vitest（unit + Storybook のブラウザモード）、fast-check、Stryker |
 | API モック | MSW |
@@ -83,6 +83,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
   - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
   - テストの書き方と置き場所
   - 作業後に `pnpm check` を実行すること
+  - lint エラーを無効化コメントや設定の変更で黙らせないこと（直せない場合は理由を報告する）
 - `CLAUDE.md` は `AGENTS.md` を参照するだけにし、内容を重複させない。
 - Ultracite や Vite+ がエージェント向けファイルを生成する場合は、それと矛盾しないようにまとめる。
 

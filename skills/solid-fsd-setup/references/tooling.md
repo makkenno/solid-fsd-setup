@@ -30,6 +30,15 @@
 | バンドルサイズ | size-limit | 上限を決めて CI でチェックする（初期値は初回ビルドの値 +10% 程度） |
 | 依存の更新 | Renovate | 下の「依存関係の安全性」を参照 |
 
+### AI slop 対策
+AI エージェントが書きがちな、根拠の薄いコードやコメントを lint で拒否する。
+- **Ultracite の `anti-slop` preset を有効にする**（`ultracite init` の `--js-plugins anti-slop`、または `ultracite/oxlint/anti-slop` を extends に追加）。Ultracite に同梱されているので追加のインストールは不要。
+  - 境界のモジュール（各スライスの `api` セグメント、Valibot のスキーマ、`src/shared/config/env.ts`）では、`no-unknown-parameters` と `no-runtime-typeof` を無効にする。「外から来るデータは `unknown` で受けて parse する」方針と衝突するため。
+- **`eslint-plugin-no-comment-slop` を Oxlint の `jsPlugins` に追加する**。AI っぽいコメント（大げさな言葉、コードの言い直しなど）を検出する。
+- 理由のない lint 無効化コメントを禁止する。Oxlint で使えるルール（無効化コメントに理由を必須にするもの、使われていない無効化コメントを報告するもの）を確認して有効にする。
+- AGENTS.md に「lint エラーを無効化コメントや設定の変更で黙らせない。直せない場合は理由を報告する」と書く。
+- 参考: `@cloudflare/oxlint-config` は anti-slop のルールの大半を取り込んだ土台の設定で、Vite+ 用の入口もある。ただし React 向けのルールを含むため、この構成では Ultracite（Solid 用 preset あり）を土台にする。
+
 ### Oxlint で追加するルール
 - `as` による型アサーションを禁止する（`as const` と、branded type を作るモジュールだけ例外）。
 - `any` を禁止する。type-aware lint で、`any` がほかの値に広がるのも検出する。
