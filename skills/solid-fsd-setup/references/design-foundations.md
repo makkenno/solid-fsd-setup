@@ -6,12 +6,14 @@
 
 1. 棚卸し（既存の UI があるとき）
 2. デザイン原則を書く
-3. 土台（文字・余白・色・角丸・影）を選ぶ: **`assets/design-picker.html` を使う**
+3. 土台（文字・余白・色・角丸・影・浮くものの影）を選ぶ: **`assets/design-picker.html` を使う**
 4. 選んだ結果を Panda の preset に反映する
 5. 「最初にそろえる部品」を、Park UI のレシピを写して作る（`references/design-system.md`）
-6. 育て方を決める
+6. 画面を型の骨組みに沿って組み、原則の点検に通す（`references/screen-design.md`）
 
-既存の UI がない新規プロジェクトでは、1 を飛ばして 2 から始める。
+既存の UI がない新規プロジェクトでは、1 を飛ばして 2 から始める。手順を終えた後も続けることは、最後の「育て方」に書く。
+
+土台の値だけでは、画面は洗練されない。値の使い方（文字の大小の差、ボタンの強弱、色の役割）と画面の組み立て（集中画面、PC の列）で差が開くので、6 の点検を飛ばさない。どの手順も、外部のサービスへのログインなしで最後まで進められる。
 
 ## 入口を選ぶ
 ツールの選択肢に収まらないデザインを求められることもある。大事なのはツールではなく、**`docs/design-choices.json`（選んだ結果）→ Panda の preset という受け渡しの形**で、その後ろの仕組み（セマンティックトークン、レシピ、`shared/ui`、lint による強制）はどんなデザインでも同じ。入口だけを、状況に合わせて選ぶ。
@@ -59,12 +61,14 @@
     "key": "#rrggbb（メインの色）",
     "neutral": "neutral | cool | warm | key、または { \"hue\": 0〜360, \"chroma\": 0〜0.04 }",
     "radius": "sharp | subtle | standard | soft | round、または { \"sm\": 0〜40, \"md\": 0〜40, \"lg\": 0〜48, \"pill\": false }",
-    "elev": "border | both | shadow"
+    "elev": "border | both | shadow",
+    "float": "crisp | soft | deep"
   }
 }
 ```
 
 - 範囲の外の値は、範囲の端に丸めて読み込まれる。形式に合わない項目は無視され、今の値のまま残る。
+- `float`（浮くものの影）がない以前の JSON も、そのまま読み込める。そのときは `float` だけがツールの今の値のまま残るので、「浮くもの」のステップを開いて選ぶ。
 - `tokens` は書き出し専用で、読み込むときは使わない（`choices` から作り直す）。
 
 ### 選択肢に収まらない表現
@@ -102,9 +106,11 @@
 | 7 | メインの色 | 形と文字が決まってから色を見る方が、色に引きずられずに済む |
 | 8 | グレーの色味 | メインの色に合わせて、冷たい・暖かい・中立を選ぶ |
 | 9 | 角丸 | 雰囲気と密度に合わせる |
-| 10 | 影と枠線 | 最後に、面の重なりの表し方を決める |
+| 10 | 影と枠線 | 面の重なりの表し方を決める |
+| 11 | 浮くもの | 最後に、メニュー・ポップオーバー・ダイアログ・トーストなど、ページの上に重なるものの影を決める。普段の面（10）と分けて、影を 2 段にする |
 
 - 書体・本文・見出し・グレー・角丸は、選択肢のほかに「自由に指定」で任意の値を入れられる。メインの色は自由に選べる。
+- 浮くものの影は、ライトでは土台のいちばん濃いグレーを薄く、ダークでは黒を濃くして作る。preset では `shadows.float` のセマンティックトークンになり、テーマで切り替わる。浮くものには、10 の選び方にかかわらず枠線（`borders.float`）も引く。
 - 基調で選ばなかったほうのテーマの色も同時に作る。preset では、基調の値を `base`、もう一方を `_dark`（または `_light`）の条件に入れる。アプリで切り替えるときは、ルート要素に `data-theme` か `class`（`dark` / `light`）を付ける。
 
 ### いつ出すか
@@ -115,6 +121,7 @@
 
 何を作るか:
 - アプリの代表的な画面を 1〜2 画面（多くても 4 画面まで）。例: 一覧と詳細、主要な操作の画面（入力フォーム、ダッシュボードなど）。
+- 画面の組み立ては、`references/screen-design.md` の「画面の型と骨組み」に沿わせる（主ボタンは 1 つ、文字の大小の差を大きく、何でも `pv-card` で囲まない）。見本の組み立てが悪いと、土台の値の良し悪しを見分けにくい。
 - 中身（画面の名前、項目、文言、数字）は、そのアプリで実際に出そうなものにする。数字や日付も入れると、書体の見え方を比べやすい。
 - 新規のアプリでは、ユーザーから聞いた目的と、最初に作る画面から考える。分からなければ「どんな画面から作りますか？」と 1〜2 文で聞く。
 - 既存のプロジェクトに寄せるときは、今ある画面（ルーティング、ページのコンポーネント、スクリーンショット）を見て、よく使われている画面を見本にする。見た目の値（色や角丸）は写さず、画面の構成と文言だけを写す。
@@ -179,6 +186,7 @@ window.designPickerSample = {
 | `pv-dl` | 項目と値の組（`dt` と `dd`） |
 | `pv-divider` | 区切り線（`hr`） |
 | `pv-link` | リンク |
+| `pv-float` | 浮くもの（メニュー、ポップオーバー、トースト）。浮くものの影と枠線が付き、右に寄る |
 
 使ってよい CSS 変数（名前は preset のトークンに合わせてある。例: `bg.surface` → `--bg-surface`）:
 
@@ -188,7 +196,7 @@ window.designPickerSample = {
 | 文字 | `--font-body`、`--fs-sm`、`--fs-md`、`--fs-lg`、`--fs-xl`、`--fs-2xl`、`--fs-3xl`、`--lh-body`、`--lh-heading`、`--lh-caption` |
 | 余白と大きさ | `--inset-sm`、`--inset-md`、`--gap-sm`、`--gap-md`、`--gap-lg`、`--size-control` |
 | 角丸 | `--radius-control`、`--radius-card`、`--radius-badge` |
-| 面 | `--border-card`、`--shadow-card` |
+| 面 | `--border-card`、`--shadow-card`、`--shadow-float`（浮くものの影） |
 
 書いたら、ツールを開いて、見本の上に警告が出ていないこと、画面の切り替えで各画面が出ることを確かめてから、ユーザーに渡す。
 
@@ -247,7 +255,8 @@ Park UI のレシピは、`fg.muted`、`colorPalette.solid.bg`、`radii.l1`〜`l
 | `fg.subtle`、`canvas`、`border`、`gray.*`、`black.a7` | `fg.muted`、`bg.canvas`、`bg.surface`、`bg.muted`、`bg.backdrop`、`border.default`、`border.strong` | `park-ui/tokens.ts` の別名 |
 | `colorPalette` の段階（`solid`、`subtle`、`surface`、`outline`、`plain`） | `accent.default`、`accent.hover`、`accent.fg`、`accent.subtle`、`accent.subtleHover`、`accent.subtleFg`、`accent.text` | `park-ui/tokens.ts` の別名（`accent` と `gray` の2つの段階） |
 | `radii.l1`、`l2`、`l3` | `radii.sm`、`radii.md`、`radii.lg` | `park-ui/tokens.ts` の別名 |
-| `shadows.xs`〜`xl` | `shadows.card`（と `borders.card`） | `park-ui/tokens.ts` の別名。浮かぶ部品の中身には `border: "card"` を足す |
+| `shadows.xs`、`sm` | `shadows.card`（と `borders.card`） | `park-ui/tokens.ts` の別名 |
+| `shadows.md`、`lg`、`xl` | `shadows.float`（と `borders.float`） | `park-ui/tokens.ts` の別名。浮かぶ部品の中身には `border: "float"` を足す |
 | `textStyles` の `xs`〜`3xl`、`label` | `fontSizes`（`sm`〜`3xl`）と `lineHeights`（`body`、`heading`、`caption`） | `park-ui/text-styles.ts` |
 
 - 足りない目盛りがあったら、値を AI が決めない。preset-panda の目盛りなら、その値をツールの書き出し（`assets/design-picker.html` の `SCALE_STEPS`、`SIZE_NAMES`、`BREAKPOINTS`）か `park-ui/tokens.ts` に足す。色や影のように人が選ぶ値なら、ツールに選ぶ項目を足してから使う。
@@ -256,7 +265,14 @@ Park UI のレシピは、`fg.muted`、`colorPalette.solid.bg`、`radii.l1`〜`l
 ## 5. 部品を作る
 `references/design-system.md` の「最初にそろえる部品」から作る。棚卸しがある場合は、よく使われているものから。
 
-## 6. 育て方
+## 6. 画面を組み立て、原則の点検に通す
+デザインの手順の最後の段階。`references/screen-design.md` に従う。
+- 画面ごとに型（ホーム、一覧、詳細、読む画面、集中画面、設定、空の状態）を決め、骨組みに沿って組む。
+- スマホの幅と PC の幅で撮り、原則の点検（全 12 項目）に通す。外れた所は部品・レシピ・トークンの側で直し、結果を `docs/design-review.md` に書く。
+- 見本のサイトを見るのは任意。ログインが要るサービスが使えなくても、点検だけで進める。
+
+## 育て方（手順の後も続けること）
 - 部品を足すときは「提案（必要性と使う場面、似た部品がないか） → 確認（採用、既存の部品と統合、却下） → 作成（レシピ、ストーリー、使い方）」の順にする。
 - 週 1 回の `pnpm ui:duplicates --fail` で、部品になっていない重複を見つける。
+- 画面を足したり大きく変えたりしたら、その画面を原則の点検に通し、`docs/design-review.md` を更新する。
 - トークンや原則を変えるときは、`assets/design-picker.html` を開き直し、「以前の結果を読み込む」に `docs/design-choices.json` の中身を貼り付けて、今の値から 1 つずつ見直す。

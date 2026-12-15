@@ -13,7 +13,7 @@ import { kobalteVars } from "../kobalte-vars.ts";
  * `Separator`, itemGroup is `Group`, itemGroupLabel is `GroupLabel`, itemText is `ItemLabel`,
  * itemIndicator is `ItemIndicator` and indicator is `Icon`. Kobalte's positioner takes no class.
  * As the result of a button, it appears at once and fades out over `exit`. The content takes the
- * card border the design picker chose, so it stands out also when the chosen shadow is none
+ * float border and the float shadow the design picker chose, so it stands out from the page
  */
 export const menuRecipe = defineSlotRecipe({
   className: "menu",
@@ -39,7 +39,7 @@ export const menuRecipe = defineSlotRecipe({
       "--menu-z-index": "zIndex.dropdown",
 
       bg: "gray.surface.bg",
-      border: "card",
+      border: "float",
       borderRadius: "l3",
       boxShadow: "md",
       display: "flex",

@@ -25,6 +25,7 @@ skills/solid-fsd-setup/
 │   ├── architecture.md          # FSD、Pages First、ルーティング、データ取得の置き場所
 │   ├── coding-policies.md       # Valibot、データ取得、t3-env、Temporal、Paraglide
 │   ├── design-foundations.md    # デザインの土台（原則・文字・色など）を決める手順
+│   ├── screen-design.md         # 画面の型ごとの骨組みと、各画面を通す原則の点検（全 12 項目）
 │   ├── design-system.md         # トークン、レシピ、部品、モーション（動きを付ける場所）、独自 lint ルール
 │   ├── testing.md               # Vitest、Storybook、動きのテストと録画、PBT、Mutation Testing
 │   └── deploy-cloudflare.md     # 公開（任意）: Cloudflare Workers と cf
@@ -77,6 +78,12 @@ cp -r solid-fsd-setup/skills/solid-fsd-setup ~/.claude/skills/
 スキルに対応していないエージェントでも、`SKILL.md` と `references/` をそのまま指示として渡せば使えます。
 
 ## 変更点
+
+### 2026-12-15: 画面の組み立てと原則の点検を足す
+- 土台の値がよくても、値の使い方と画面の組み立て方で見た目の差が大きく開くため、デザインの手順の最後に「原則の点検」を置きました。`references/screen-design.md` に、全 12 項目の原則（主ボタンは 1 つ、ボタンは 3 段の強弱、文字の大小の差を大きく、枠でなく面と余白、色の役割、集中画面、判定の返し方、進み具合の形、読む画面、空・鍵の状態、PC の 3 列、文言）と、画面の型（ホーム、一覧、詳細、読む画面、集中画面、設定、空の状態）ごとの骨組みを書いています。
+- ページを作ったら、スマホと PC の幅で撮って点検に通し、結果を `docs/design-review.md` に書く手順を、`SKILL.md` の手順 4・6・7 に足しました。
+- 見本のサイトを見る手順は任意にしました。ログインが要るサービスを使えなくても、点検だけで最後まで進められます。
+- design-picker に「浮くもの」のステップを足しました。メニュー、ポップオーバー、ダイアログ、トーストの影を選び、preset に `shadows.float`（ライトとダークで切り替わる）と `borders.float` として書き出します。Park UI のひな形の `shadows.md`〜`xl` と、Dialog・Menu の枠線を、これにつなぎ直しました。
 
 ### 2026-12-13: 部品の見た目を Park UI のレシピから作る
 - `shared/ui` の部品の見た目は、Park UI（MIT）の Panda のレシピを写し、Kobalte の部品に付け替えて作ることにしました。部品ごとにエージェントがその場で見た目を考えません。

@@ -26,14 +26,14 @@
 |---|---|
 | `Heading` / `Text` | 見出し・本文・補足の文字。Panda の `textStyles` で文字の大きさ・太さ・行の高さをトークン化し、色は `tone`（`default`、`muted`、`danger` など）で選ぶ |
 | `Link` | リンクの見た目（TanStack Router の `Link` を包む） |
-| `Card` | 背景・枠線・角丸・余白をまとめた入れ物 |
-| `PageLayout` | ページの外枠（中央寄せ、最大幅、余白）と見出しの位置 |
+| `Card` | 背景・枠線・角丸・余白をまとめた入れ物。押せるものと、その画面の主役だけに使う。一覧は箱を並べず、1 つの面の中を区切り線で分ける部品にする（`references/screen-design.md` の原則 4） |
+| `PageLayout` | ページの外枠（中央寄せ、最大幅、余白）と見出しの位置。PC の幅でサイドバー・中央の列・右の列を持つ形と、ナビゲーションを消す集中画面の形を variant で用意する（`references/screen-design.md` の原則 6 と 11） |
 | `ErrorState` | エラーの文言と「再試行」ボタン。`<Errored>` の fallback で使う |
-| `EmptyState` | 0 件のときの表示 |
+| `EmptyState` | 0 件のときの表示。理由の 1 文と、次にすることのボタン 1 つを必ず受け取る（`references/screen-design.md` の原則 10） |
 | `Skeleton` | 読み込み中の表示（下の「読み込み中の表示」を参照） |
 | `Icon` | アイコンの表示。サイズは variant で選ぶ（下の「アイコン」を参照） |
 | `Motion` / `AutoHeight` | 状態の変化に動きを付ける入れ物。位置の変化（FLIP）と高さの変化を追う。スキルの `templates/` のひな形をコピーする（下の「モーション」の「動きを付ける道具」を参照） |
-| `Button`、`TextField` などの操作部品 | 選んだ headless ライブラリを包んだもの |
+| `Button`、`TextField` などの操作部品 | 選んだ headless ライブラリを包んだもの。`Button` の variant は「塗り」「薄い色か枠」「文字だけ」の 3 段と「危険」にする（`references/screen-design.md` の原則 2） |
 | `Dialog` / `ConfirmDialog`、`Menu`（使う画面があるとき） | Kobalte の `Dialog`・`AlertDialog`・`DropdownMenu` を包んだもの。レシピはスキルの `templates/src/shared/design-system/park-ui/` のひな形をコピーする |
 
 - Park UI に同じ部品のレシピがあるもの（`Heading`・`Text`、`Link`、`Card`、`Skeleton`、`Icon`、`Button`、`TextField`、`Dialog`、`Menu` など）は、下の「部品の見た目は Park UI のレシピから作る」の手順で作る。Park UI にない部品（`PageLayout`、`ErrorState`、`EmptyState` など）は、Park UI のレシピを組み合わせて作り、使ったレシピを `docs/park-ui-mapping.md` に書く。
@@ -84,7 +84,7 @@ export default defineConfig({
 - design-picker を開き直して preset を書き出し直しても、`park-ui/` は消えない。レシピは `park-ui/` 側に足していく。
 - 部品のラッパー（`shared/ui/dialog/` など）は、ひな形にしていない。下の手順で作る。
 - ひな形の `dialog` と `menu` は、Park UI のコミット `102769cc91a9d36753dbc5893c74b7954b495efe` から写し、次の所を書き換えてある。コピーしたら、この内容を `docs/park-ui-mapping.md` に写す。
-  - 両方: `@ark-ui/react/anatomy` の読み込みを、同じスロット名の文字列の配列にした。書き出す名前を `dialogRecipe`・`menuRecipe` にした。`_open`・`_closed` の keyframes を transition にし、閉じる途中の要素に `pointerEvents: "none"` を足した。`content` に `border: "card"` を足した。
+  - 両方: `@ark-ui/react/anatomy` の読み込みを、同じスロット名の文字列の配列にした。書き出す名前を `dialogRecipe`・`menuRecipe` にした。`_open`・`_closed` の keyframes を transition にし、閉じる途中の要素に `pointerEvents: "none"` を足した。`content` に `border: "float"`（浮くものの枠線。土台の「影と枠線」の選び方にかかわらず必ず引く）を足した。
   - `dialog`: 幕は開く `base`・閉じる `exit` のフェードにした。`motionPreset` の5つの keyframes を、同じ移動量の `openCloseFrom()` にし、既定を `scale` から `slide-in-top` にした（「動きを付ける場所」の表の「少し上から下りる」に合わせるため）。`body` の `alignItems` を `flex-start` から `stretch` にした（フォームの入力欄が中身の幅に縮まないようにするため）。幕に `kobalteVars.dialogBackdrop` を広げた。
   - `menu`: `slide-fade-in` の移動をやめ、現れるときは `instant`、消えるときは `exit` のフェードだけにした。`content` に `kobalteVars.popperContent` を広げた。
 
@@ -176,7 +176,8 @@ Park UI のレシピが参照する名前と、つなぐ先の土台のトーク
 | `colorPalette.subtle.bg`、`.subtle.bg.hover`・`.active`、`.subtle.fg` | `accent.subtle`、`accent.subtleHover`、`accent.subtleFg` |
 | `colorPalette.surface.*`、`.outline.*`、`.plain.*` | `accent.subtle`、`accent.subtleHover`、`accent.default`、`accent.text` の組み合わせ（`tokens.ts` の `palette()`） |
 | `radii.l1`、`l2`、`l3` | 土台の `radii.sm`、`radii.md`、`radii.lg` |
-| `shadows.xs`〜`xl` | 土台の `shadows.card`。影を「枠線だけ」にした土台では影が出ないので、浮かぶ部品（Dialog、Menu など）の中身には `border: "card"` を足す |
+| `shadows.xs`、`sm` | 土台の `shadows.card`（ページの上に置く面の影。「枠線だけ」を選んだ土台では影が出ない） |
+| `shadows.md`、`lg`、`xl` | 土台の `shadows.float`（浮くものの影。design-picker の「浮くもの」で選ぶ）。浮かぶ部品（Dialog、Menu、Popover、Select の一覧、Toast など）の中身には、あわせて `border: "float"` を足す |
 | `spacing` と `sizes` の数（`0.5`〜`96`）、`sizes.xs`〜`8xl`・`full`、ブレークポイント | preset-panda の値（design-picker の書き出しに入っている） |
 | `fontWeights`（`medium`、`semibold` など） | preset-panda の値（design-picker の書き出しに入っている） |
 | `textStyles` の `xs`・`sm`・`label` | 土台の `fontSizes.sm` と `lineHeights.caption`（土台に 14px 未満の文字はないので、`xs` も `sm` にする） |
@@ -228,7 +229,7 @@ Park UI から写した部品ごとに、次の形で記録する。
 ### 書き換えた所
 1. スロット名の読み込み: `dialogAnatomy` を、同じ名前の文字列の配列にした。
 2. 動き: `_open`・`_closed` の keyframes を transition にした（開く `base`、閉じる `exit`、`outQuint`）。
-3. 枠線: 浮かぶ部品なので、`content` に `border: "card"` を足した。
+3. 枠線: 浮かぶ部品なので、`content` に `border: "float"` を足した。
 
 ### 足したトークンと条件
 - `tokens.ts` に `black.a7` → `bg.backdrop` を足した。

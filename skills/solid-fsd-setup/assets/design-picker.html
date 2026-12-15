@@ -150,6 +150,7 @@ textarea.pv-in{border-radius:min(var(--radius-control),var(--radius-card));paddi
 .pv-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap-sm) var(--gap-md);font-size:var(--fs-md);line-height:var(--lh-body)}
 .pv-dl dt{color:var(--fg-muted)}
 .pv-divider{border:0;border-top:1px solid var(--border-default);margin:0}
+.pv-float{justify-self:end;background:var(--bg-surface);color:var(--fg-default);border:1px solid var(--border-default);box-shadow:var(--shadow-float);border-radius:var(--radius-card);padding:var(--inset-sm) var(--inset-md);display:grid;gap:var(--gap-sm);font-size:var(--fs-md);line-height:var(--lh-body)}
 .pv-link{color:var(--accent-text);font-size:var(--fs-md);text-decoration:underline;text-underline-offset:3px}
 </style>
 <aside class="pvw" id="sample" aria-label="サンプル画面">
@@ -177,6 +178,7 @@ textarea.pv-in{border-radius:min(var(--radius-control),var(--radius-card));paddi
         <li><span>英熟語 応用</span><span class="pv-num">7 枚</span></li>
       </ul>
       <a class="pv-link" href="#main" tabindex="-1">すべての教材を見る</a>
+      <div class="pv-float" role="status">「英単語 基礎」を保存しました</div>
     </div>
   </div>
   <details class="pvpaste" id="pvpaste"><summary>作るアプリの見本を貼り付ける</summary>
@@ -204,11 +206,11 @@ const FONTS = [
   { id: "system", t: "システムフォント", css: "system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif", d: "読み込みが不要で速い。OS ごとに見た目が変わる" },
 ];
 const MOODS = [
-  { id: "calm", t: "落ち着いた・信頼", d: "業務や学習など、長く使う道具に", rec: { theme: "light", font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool", radius: "subtle", elev: "border" } },
-  { id: "friendly", t: "親しみ・やわらか", d: "初めての人にも、こわくない印象に", rec: { theme: "light", font: "zen", body: "17-1.8", scale: "1.25", density: "spacious", key: "#0f7c80", neutral: "warm", radius: "soft", elev: "both" } },
-  { id: "precise", t: "精密・道具的", d: "情報が多い管理画面や開発者向けに", rec: { theme: "light", font: "plex", body: "16-1.6", scale: "1.125", density: "compact", key: "#2c3e91", neutral: "neutral", radius: "sharp", elev: "border" } },
-  { id: "bright", t: "明快・元気", d: "楽しさや勢いを伝えたいサービスに", rec: { theme: "light", font: "mplus", body: "17-1.7", scale: "1.25", density: "comfortable", key: "#d9482b", neutral: "warm", radius: "round", elev: "both" } },
-  { id: "night", t: "夜・集中", d: "暗い場所で長く見る画面や、作品を引き立てたいときに", rec: { theme: "dark", font: "noto", body: "16-1.7", scale: "1.2", density: "comfortable", key: "#6a4cc2", neutral: "key", radius: "standard", elev: "border" } },
+  { id: "calm", t: "落ち着いた・信頼", d: "業務や学習など、長く使う道具に", rec: { theme: "light", font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool", radius: "subtle", elev: "border", float: "crisp" } },
+  { id: "friendly", t: "親しみ・やわらか", d: "初めての人にも、こわくない印象に", rec: { theme: "light", font: "zen", body: "17-1.8", scale: "1.25", density: "spacious", key: "#0f7c80", neutral: "warm", radius: "soft", elev: "both", float: "soft" } },
+  { id: "precise", t: "精密・道具的", d: "情報が多い管理画面や開発者向けに", rec: { theme: "light", font: "plex", body: "16-1.6", scale: "1.125", density: "compact", key: "#2c3e91", neutral: "neutral", radius: "sharp", elev: "border", float: "crisp" } },
+  { id: "bright", t: "明快・元気", d: "楽しさや勢いを伝えたいサービスに", rec: { theme: "light", font: "mplus", body: "17-1.7", scale: "1.25", density: "comfortable", key: "#d9482b", neutral: "warm", radius: "round", elev: "both", float: "soft" } },
+  { id: "night", t: "夜・集中", d: "暗い場所で長く見る画面や、作品を引き立てたいときに", rec: { theme: "dark", font: "noto", body: "16-1.7", scale: "1.2", density: "comfortable", key: "#6a4cc2", neutral: "key", radius: "standard", elev: "border", float: "deep" } },
 ];
 const CUSTOM_MOOD = { id: "custom", t: "参考から起こした値", d: "", rec: null };
 const PAIRS = [
@@ -266,10 +268,18 @@ const ELEVS = [
   { id: "both", t: "枠線と薄い影", d: "少し浮かせて、重なりを感じさせる", border: true, shadow: "0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06)" },
   { id: "shadow", t: "影だけ", d: "やわらかいが、面の境目が見えにくい", border: false, shadow: "0 2px 10px rgb(0 0 0 / 0.12)", warn: "影だけでは面の境目のコントラストが足りず、見えにくい人がいます（デジタル庁の基準では、境目に枠線を引くことになっています）。ダーク基調では影がほとんど見えません。" },
 ];
+// The shadow of what floats over the page: menus, popovers, dialogs and toasts. Layers are [y, blur, light alpha, dark alpha];
+// the light theme tints them with the darkest gray, the dark theme uses black and stronger alphas so the float still separates.
+const FLOATS = [
+  { id: "crisp", t: "小さく締まった影", d: "浮いていることが分かる最小限。道具らしく落ち着いた印象", layers: [[1, 2, 0.08, 0.4], [4, 12, 0.12, 0.5]] },
+  { id: "soft", t: "やわらかく広がる影", d: "ふわりと浮く。やさしく親しみやすい印象", layers: [[2, 4, 0.06, 0.35], [12, 32, 0.14, 0.55]] },
+  { id: "deep", t: "深い影", d: "はっきり手前に出る。暗い基調や、背景の情報が多い画面に", layers: [[4, 8, 0.08, 0.4], [24, 48, 0.22, 0.65]] },
+];
 const STEPS = [
   { id: "mood", t: "雰囲気" }, { id: "principles", t: "原則" }, { id: "theme", t: "基調" }, { id: "font", t: "書体" },
   { id: "body", t: "本文" }, { id: "scale", t: "見出し" }, { id: "density", t: "余白" }, { id: "key", t: "メインの色" },
-  { id: "neutral", t: "グレー" }, { id: "radius", t: "角丸" }, { id: "elev", t: "影と枠線" }, { id: "done", t: "確認と書き出し" },
+  { id: "neutral", t: "グレー" }, { id: "radius", t: "角丸" }, { id: "elev", t: "影と枠線" }, { id: "float", t: "浮くもの" },
+  { id: "done", t: "確認と書き出し" },
 ];
 const DONE = STEPS.length - 1;
 
@@ -277,7 +287,7 @@ const DEFAULTS = {
   step: 0, visited: [0], mood: "calm", source: "", pvTheme: null,
   pairs: { density: "calm", defaults: "defaults", novelty: "familiar" }, tiebreak: "a11y",
   theme: "light", font: "noto", body: "17-1.7", scale: "1.2", density: "comfortable", key: "#2457d6", neutral: "cool",
-  radius: "subtle", elev: "border",
+  radius: "subtle", elev: "border", float: "crisp",
 };
 
 /* ---------- validation: choices may be an id or a free value ---------- */
@@ -294,6 +304,7 @@ const clean = {
   tiebreak: (v) => (has(TIEBREAKS, v) ? v : undefined),
   density: (v) => (has(DENSITIES, v) ? v : undefined),
   elev: (v) => (has(ELEVS, v) ? v : undefined),
+  float: (v) => (has(FLOATS, v) ? v : undefined),
   key: (v) => (isHex(v) ? v.toLowerCase() : undefined),
   font: (v) => {
     if (has(FONTS, v)) return v;
@@ -335,7 +346,7 @@ const clean = {
   },
   source: (v) => (typeof v === "string" ? v.slice(0, 300) : undefined),
 };
-const CHOICE_FIELDS = ["mood", "theme", "tiebreak", "font", "body", "scale", "density", "key", "neutral", "radius", "elev", "pairs", "source"];
+const CHOICE_FIELDS = ["mood", "theme", "tiebreak", "font", "body", "scale", "density", "key", "neutral", "radius", "elev", "float", "pairs", "source"];
 const applyChoices = (base, c) => {
   const next = { ...base };
   for (const f of CHOICE_FIELDS) {
@@ -434,6 +445,7 @@ const fontOf = (v) => (isObj(v) ? { id: "custom", t: v.custom, css: `'${v.custom
 const bodyOf = (v) => (isObj(v) ? { id: "custom", size: v.size, lh: v.lh, t: `${v.size}px・行間 ${v.lh}`, d: "自由に指定" } : byId(BODIES, v));
 const scaleOf = (v) => (isObj(v) ? { id: "custom", r: v.ratio, t: `自由に指定（${v.ratio} 倍）`, d: "" } : byId(SCALES, v));
 const neutralOf = (v) => (isObj(v) ? { id: "custom", t: `自由に指定（色相 ${v.hue}、強さ ${v.chroma}）`, d: "", hue: v.hue, c: v.chroma } : byId(NEUTRALS, v));
+const floatShadow = (f, rgb, theme) => f.layers.map(([y, blur, light, dark]) => `0 ${y}px ${blur}px rgb(${rgb} / ${theme === "light" ? light : dark})`).join(", ");
 const radiusOf = (v) => (isObj(v) ? { id: "custom", t: `自由に指定（${v.sm} / ${v.md} / ${v.lg}px）`, d: "", sm: v.sm, md: v.md, lg: v.lg, pill: v.pill } : byId(RADII, v));
 
 // Load any Google Font typed into "自由に指定".
@@ -498,14 +510,17 @@ const resolve = (st) => {
   const neutral = neutralOf(st.neutral);
   const radius = radiusOf(st.radius);
   const elev = byId(ELEVS, st.elev);
+  const float = byId(FLOATS, st.float);
   const theme = byId(THEMES, st.theme).id;
   const accent = keyRamp(keyHex);
   const gray = neutralRamp(neutral, keyHex);
   const themes = { light: semantic("light", accent, gray, keyHex), dark: semantic("dark", accent, gray, keyHex) };
   const r = scale.r;
   const px = (n) => Math.round(body.size * r ** n);
+  const shadowRgb = { light: hexToRgb(gray["950"]).map((x) => Math.round(x * 255)).join(" "), dark: "0 0 0" };
+  const floatShadows = { light: floatShadow(float, shadowRgb.light, "light"), dark: floatShadow(float, shadowRgb.dark, "dark") };
   const sizes = { sm: Math.max(14, Math.round(body.size / r)), md: body.size, lg: px(1), xl: px(2), "2xl": px(3), "3xl": px(4) };
-  return { keyHex, font, body, scale, density, neutral, radius, elev, theme, accent, gray, sizes, themes, c: themes[theme].hex };
+  return { keyHex, font, body, scale, density, neutral, radius, elev, float, floatShadows, theme, accent, gray, sizes, themes, c: themes[theme].hex };
 };
 const checksFor = (c) => [
   [contrast(c.fg, c.canvas), 4.5, "本文の文字と背景"],
@@ -519,7 +534,7 @@ const checkList = (c) => `<ul class="checks">${checksFor(c).map(([v, min, label]
 
 /* ---------- preview ---------- */
 // The CSS variables a sample may use. Their names follow the Panda tokens in the preset (bg.surface → --bg-surface).
-const previewVars = (t, c) => ({
+const previewVars = (t, c, view) => ({
   "--font-body": t.font.css,
   "--lh-body": String(t.body.lh), "--lh-heading": "1.4", "--lh-caption": "1.6",
   ...Object.fromEntries(Object.entries(t.sizes).map(([k, v]) => [`--fs-${k}`, `${v}px`])),
@@ -533,6 +548,7 @@ const previewVars = (t, c) => ({
   "--radius-control": t.radius.pill ? "999px" : `${t.radius.md}px`, "--radius-card": `${t.radius.lg}px`,
   "--radius-badge": t.radius.pill ? "999px" : `${t.radius.sm}px`,
   "--border-card": t.elev.border ? `1px solid ${c.bd}` : "1px solid transparent", "--shadow-card": t.elev.shadow,
+  "--shadow-float": t.floatShadows[view],
 });
 const pv = document.getElementById("pv");
 const pvt = document.getElementById("pvt");
@@ -541,7 +557,7 @@ const applyPreview = () => {
   const view = s.pvTheme ?? t.theme;
   const c = t.themes[view].hex;
   if (t.font.custom) ensureFont(t.font.custom);
-  for (const [k, v] of Object.entries(previewVars(t, c))) pv.style.setProperty(k, v);
+  for (const [k, v] of Object.entries(previewVars(t, c, view))) pv.style.setProperty(k, v);
   for (const b of pvt.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.getAttribute("data-pvt") === view));
 };
 
@@ -669,12 +685,26 @@ const views = {
       return opt(s.elev === e.id, inner, e.t, e.d, e.id === rec ? ["おすすめ"] : []);
     }).join("")}</div>`;
   },
+  float() {
+    const rec = recOf().float;
+    const t0 = resolve(s);
+    const view = s.pvTheme ?? t0.theme;
+    return `<h2>浮くものの影は？</h2><p class="why">メニュー・ポップオーバー・ダイアログ・トーストなど、ページの上に重なって出るものの影です。普段の面（前のステップ）とは分けて、重なっていることがひと目で分かるようにします。ライトとダークで、それぞれ見えやすい濃さにしています。</p>
+    <div class="opts">${FLOATS.map((f) => {
+      const t = resolve({ ...s, float: f.id });
+      const c = t.themes[view].hex;
+      const line = (w) => `<span style="height:8px;width:${w}%;border-radius:4px;background:${c.bd}"></span>`;
+      const inner = `<span style="display:grid;gap:8px;padding:14px 14px 22px;background:${c.canvas};border-radius:8px"><span style="display:grid;gap:6px;padding:10px;background:${c.surface};border:${t.elev.border ? `1px solid ${c.bd}` : "1px solid transparent"};box-shadow:${t.elev.shadow};border-radius:${t.radius.lg}px">${line(70)}${line(45)}</span><span style="justify-self:end;margin-top:-18px;margin-right:8px;display:grid;gap:6px;padding:10px;width:55%;background:${c.surface};border:1px solid ${c.bd};box-shadow:${t.floatShadows[view]};border-radius:${t.radius.md}px">${line(80)}${line(60)}${line(70)}</span></span>`;
+      return opt(s.float === f.id, inner, f.t, f.d, f.id === rec ? ["おすすめ"] : []);
+    }).join("")}</div>
+    <p class="why" style="font-size:13px">右上の「ライト」「ダーク」で、もう一方の基調での見え方も確かめられます。浮くものには、影の選び方にかかわらず枠線も引きます（影だけでは境目が見えにくいため）。</p>`;
+  },
   done() {
     const t = resolve(s);
     const rows = [
       ["雰囲気", moodOf(s.mood).t, 0], ["原則", PAIRS.map((p) => (s.pairs[p.id] === p.a.v ? p.a.t : p.b.t)).join("・"), 1],
       ["基調", byId(THEMES, t.theme).t, 2], ["書体", t.font.t, 3], ["本文", t.body.t, 4], ["見出し", t.scale.t, 5],
-      ["余白", t.density.t, 6], ["メインの色", t.keyHex, 7], ["グレー", t.neutral.t, 8], ["角丸", t.radius.t, 9], ["影と枠線", t.elev.t, 10],
+      ["余白", t.density.t, 6], ["メインの色", t.keyHex, 7], ["グレー", t.neutral.t, 8], ["角丸", t.radius.t, 9], ["影と枠線", t.elev.t, 10], ["浮くもの", t.float.t, 11],
     ];
     const other = t.theme === "light" ? "dark" : "light";
     return `<h2>確認と書き出し</h2><p class="why">右のサンプル画面で全体を確認してください。気になる項目は「直す」から戻れます。</p>
@@ -711,7 +741,7 @@ const FILES = [
 const outputs = () => {
   const t = resolve(s);
   const other = t.theme === "light" ? "dark" : "light";
-  const choices = { mood: s.mood, pairs: s.pairs, tiebreak: s.tiebreak, theme: t.theme, font: s.font, body: s.body, scale: s.scale, density: s.density, key: t.keyHex, neutral: s.neutral, radius: s.radius, elev: s.elev };
+  const choices = { mood: s.mood, pairs: s.pairs, tiebreak: s.tiebreak, theme: t.theme, font: s.font, body: s.body, scale: s.scale, density: s.density, key: t.keyHex, neutral: s.neutral, radius: s.radius, elev: s.elev, float: s.float };
   if (s.source) choices.source = s.source;
   const semanticColors = Object.fromEntries(Object.entries(SEM_NAMES).map(([k, name]) => [name, { light: t.themes.light.refs[k], dark: t.themes.dark.refs[k] }]));
   const json = {
@@ -726,7 +756,7 @@ const outputs = () => {
       semanticColors,
       spacing: { "inset.sm": t.density.insetSm, "inset.md": t.density.insetMd, "gap.sm": t.density.gapSm, "gap.md": t.density.gapMd, "gap.lg": t.density.gapLg, control: t.density.ctl },
       radii: { sm: t.radius.sm, md: t.radius.md, lg: t.radius.lg, control: t.radius.pill ? 9999 : t.radius.md, card: t.radius.lg },
-      elevation: { border: t.elev.border, shadow: t.elev.shadow },
+      elevation: { border: t.elev.border, shadow: t.elev.shadow, float: t.floatShadows },
     },
   };
   const v = (x) => `{ value: ${JSON.stringify(x)} }`;
@@ -785,7 +815,8 @@ export const designPreset = definePreset({
         },
         sizes: { control: ${v(`${t.density.ctl / 16}rem`)} },
         radii: { control: ${v(t.radius.pill ? "{radii.full}" : "{radii.md}")}, card: ${v("{radii.lg}")}, badge: ${v(t.radius.pill ? "{radii.full}" : "{radii.sm}")} },
-        borders: { card: ${v(t.elev.border ? "1px solid {colors.border.default}" : "none")} },
+        borders: { card: ${v(t.elev.border ? "1px solid {colors.border.default}" : "none")}, float: ${v("1px solid {colors.border.default}")} },
+        shadows: { float: { value: { base: ${JSON.stringify(t.floatShadows[t.theme])}, ${cond}: ${JSON.stringify(t.floatShadows[other])} } } },
       },
       textStyles: {
         display: ${v({ fontSize: "3xl", lineHeight: "heading", fontWeight: "bold" })},
@@ -829,6 +860,7 @@ ${tie.d}。
 - グレー: ${t.neutral.t}
 - 角丸: ${t.radius.t}（${t.radius.sm} / ${t.radius.md} / ${t.radius.lg}px）
 - 影と枠線: ${t.elev.t}
+- 浮くもの（メニュー・ダイアログなど）の影: ${t.float.t}
 `;
   const files = { json: JSON.stringify(json, null, 2), preset, principles };
   const bundle = `design-picker.html でデザインの土台を選びました。次のファイルをこの内容で作成（すでにあれば置き換え）し、preset を panda.config.ts の presets に追加してください。値は変えずに使い、置き場所がプロジェクトの構成と合わない場合だけ、パスを合わせてください。${t.font.custom ? `書体「${t.font.custom}」は Google Fonts（または @fontsource）から読み込んでください。` : ""}
@@ -960,7 +992,7 @@ mainEl.addEventListener("click", async (e) => {
     return;
   }
   if (id === "theme") s.pvTheme = null;
-  const lists = { theme: THEMES, font: FONTS, body: BODIES, scale: SCALES, density: DENSITIES, neutral: NEUTRALS, radius: RADII, elev: ELEVS };
+  const lists = { theme: THEMES, font: FONTS, body: BODIES, scale: SCALES, density: DENSITIES, neutral: NEUTRALS, radius: RADII, elev: ELEVS, float: FLOATS };
   if (lists[id]) pick(id, lists[id], o);
 });
 mainEl.addEventListener("input", (e) => {
@@ -992,6 +1024,8 @@ pvt.addEventListener("click", (e) => {
   if (!b) return;
   const view = b.getAttribute("data-pvt");
   s.pvTheme = view === resolve(s).theme ? null : view;
+  // The float step draws its options in the theme being previewed.
+  if (STEPS[s.step].id === "float") { render(); return; }
   applyPreview();
   save();
 });

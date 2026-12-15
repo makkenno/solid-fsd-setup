@@ -134,8 +134,8 @@ export const parkUiSemanticTokens = defineSemanticTokens({
   shadows: {
     xs: { value: "{shadows.card}" },
     sm: { value: "{shadows.card}" },
-    md: { value: "{shadows.card}" },
-    lg: { value: "{shadows.card}" },
-    xl: { value: "{shadows.card}" },
+    md: { value: "{shadows.float}" },
+    lg: { value: "{shadows.float}" },
+    xl: { value: "{shadows.float}" },
   },
 });

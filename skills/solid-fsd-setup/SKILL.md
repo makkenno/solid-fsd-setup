@@ -18,7 +18,8 @@ Solid.js 2.0、Feature-Sliced Design 2.1（Pages First）、Panda CSS を軸に�
 | `references/tooling.md` | ツールチェーン、品質ツール、steiger・命名規則・knip・Renovate の設定方針、CI |
 | `references/architecture.md` | FSD 2.1 の構成、Pages First の原則、import ルール、ルーティング、データ取得の置き場所 |
 | `references/coding-policies.md` | 型安全（Valibot）、データ取得、環境変数、日付（Temporal）、i18n（Paraglide）の方針 |
-| `references/design-foundations.md` | デザインの土台（原則、書体、本文、見出し、余白、色、角丸、影）を決める手順 |
+| `references/design-foundations.md` | デザインの土台（原則、書体、本文、見出し、余白、色、角丸、影、浮くものの影）を決める手順 |
+| `references/screen-design.md` | デザインの手順の最後の段階。画面の型（ホーム、一覧、詳細、読む画面、集中画面、設定、空の状態）ごとの骨組みと、各画面を通す「原則の点検」（全 12 項目）。外部のサービスへのログインは要らない |
 | `assets/design-picker.html` | 土台を順番にビジュアルで選び、JSON・Panda の preset・原則の下書きを書き出すツール。ユーザーに開いてもらって使う |
 | `assets/design-sample.example.js` | design-picker.html の右側に出す「作るアプリの見本」の例（架空のアプリ）。書き方は `references/design-foundations.md` の「アプリの見本を用意する」 |
 | `references/design-system.md` | トークン、レシピ、部品（Park UI のレシピを Kobalte に付け替える手順と対応表を含む）、読み込み中の表示、モーション（動きを付ける場所の表を含む）、UI 品質の基準、Panda の strict 設定と独自 lint ルール |
@@ -100,6 +101,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
 - **部品の見た目は、Park UI のレシピを写して Kobalte の部品に付け替えて作る。AI がその場で見た目を考えない。** スキルの `templates/src/shared/design-system/park-ui/` を `src/shared/design-system/park-ui/` にコピーし、`parkUiPreset` を `panda.config.ts` の `presets` で design-picker の preset の後ろに置く。部品ごとの手順は `references/design-system.md` の「部品の見た目は Park UI のレシピから作る」に従い、写した元と書き換えた所を `docs/park-ui-mapping.md` に書く。色・書体・角丸・影は design-picker の土台を使い、Park UI の既定のテーマは持ち込まない。
 - UI の独自 lint ルールも、ページを作る前に用意し、テストを通しておく。スキルの `templates/tools/oxlint/ui-rules/` をコピーして使い、新しく書き直さない。
 - 動きを付ける部品（`Motion`、`AutoHeight` と `shared/lib/motion`）も、ページを作る前に用意し、テストを通しておく。スキルの `templates/src/shared/` のひな形をコピーして使い、新しく書き直さない。
+- **ページを作るときは、`references/screen-design.md` に従って画面の型を決め、骨組みに沿って組み、スマホと PC の幅で撮って「原則の点検」に通す。** 結果を `docs/design-review.md` に書き、外れた所は部品・レシピ・トークンの側で直す。見本のサイトを見るのは任意で、ログインが要るサービスが使えなくても点検だけで進める。
 - **ページを作るときは、画面で状態が変わる場所（オーバーレイの開閉、項目の追加・削除・並べ替え、ドラッグ、高さが変わる所、空の表示との入れ替わり、数の変化、言語の切り替えなど）を洗い出し、`docs/motion-inventory.md` に一覧を作って、すべてに動きを付ける。** どの変化にどの動きを付けるかは、`references/design-system.md` の「動きを付ける場所」の表に従う。表示を一瞬で切り替えたままにしない。
 
 ### 5. テスト環境を整える
@@ -114,6 +116,7 @@ Solid 2.0 で使えて、Panda CSS でスタイルを付けられるものを調
   - 型安全、データ取得、日付、i18n の方針
   - 「アプリのコードではセマンティックトークンだけを使う」「部品の見た目は `shared/ui` のレシピで決める」
   - 部品の見た目は Park UI のレシピを写して作り、AI がその場で考えないこと。部品を足すときは `references/design-system.md` の手順（レシピを写す → スロットを Kobalte の部品に当てはめる → 条件を足す → トークン名を土台に当てはめる → 動きをスキルのトークンに置き換える → Park UI のデモと Storybook で見比べる）に従い、`docs/park-ui-mapping.md` に写した元のコミットと書き換えた所を書くこと。レシピ本体はなるべく書き換えず、名前が合わないときは `park-ui/tokens.ts` に別名を足すこと。写したファイルの先頭にはライセンスの見出しを付けること
+  - ページを作ったり大きく変えたりしたら、`references/screen-design.md` の画面の型の骨組みに沿って組み、「原則の点検」（主ボタンは 1 つ、ボタンは 3 段の強弱、文字の大小の差を大きく、枠でなく面と余白、色は中立の土台＋強調 1 色＋意味の色、集中画面はほかの物を消す、判定はその場で大きく意味の色、進み具合の形をそろえる、読む画面は本文が主役、空・鍵の状態は理由と次の行動、PC はサイドバー・中央の列・右の列、文言は短く）に通して `docs/design-review.md` を更新すること。プロジェクトにスキルがない人でも読めるよう、点検の 12 項目と画面の型の骨組みは `docs/design-review.md` の先頭に写しておく
   - 読み込み中はスケルトン（読み込み後と同じ大きさ）にし、スピナーを使わないこと
   - モーションの原則（操作への反応として使う、既定は EaseOutQuint で 0.35 秒以内、軽い操作に跳ね返りを付けない、ボタンやメニューは出るときは即座・消えるときはフェード、途中で中断できる、ホバーは強調だけ）
   - 状態の変化を一瞬で切り替えないこと。`docs/motion-inventory.md` に状態の変化と付けた動きの一覧を置き、表示が変わる場所を足したら、一覧と動きも足すこと。位置の変わる要素は `Motion` と `createLayoutAnimation()` の `animate()`、高さの変わる所は `AutoHeight` で動かし、ページに時間や keyframes を書かないこと
@@ -146,6 +149,7 @@ pnpm check           # lint（命名規則を含む） / format チェック / t
    - Page を1つ（選んだ UI ライブラリ、Panda CSS、i18n、TanStack Query と MSW のモック API、Temporal の日付表示、読み込み中のスケルトンを使う）。見た目はすべて `shared/ui` の部品で作り、ページの `css()` には配置と余白しか書かない
    - その Page のテストと、play 関数つきのストーリーをコロケーションして置く
    - PBT を使ったテストを1つ（branded type か日付のロジック）
+   - その Page の `docs/design-review.md`。スマホと PC の幅で撮り、`references/screen-design.md` の「原則の点検」の 12 項目がすべて「はい」か「対象外」になっている
    - その Page の `docs/motion-inventory.md`。画面で状態が変わる場所をすべて載せ、すべてに動きを付ける
    - `docs/park-ui-mapping.md`。Park UI から写した部品ごとに、写した元のコミットとパス、スロットと Kobalte の部品の対応、書き換えた所を書く。`src/shared/design-system/park-ui/park-ui.LICENSE` があり、写したファイルの先頭にライセンスの見出しがある。部品ごとに、Park UI のデモと Storybook を同じ variant で見比べた結果（形が合っているか、違う所とその理由）も書く
 4. 主な操作を Playwright で録画して `docs/motion/` に置き、一瞬で切り替わる所がないことを確かめる（静止画では動きが分からないため）。動きを減らす設定でも1回録画する。やり方は `references/testing.md` の「動きを録画して確かめる」に従う。

@@ -14,8 +14,8 @@ import { openCloseFrom } from "../motion.ts";
  * `Content`, title is `Title`, description is `Description` and closeTrigger is `CloseButton`.
  * Kobalte has no positioner, so a div takes it. Use `description` with AlertDialog, which names
  * the question. It opens with a fade and a 0.5rem move from above over `base` and closes over
- * `exit`, as transitions that turn back when reopened. The content takes the card border the
- * design picker chose, so it stands out also when the chosen shadow is none
+ * `exit`, as transitions that turn back when reopened. The content takes the float border and
+ * the float shadow the design picker chose, so it stands out from the page in both themes
  */
 export const dialogRecipe = defineSlotRecipe({
   className: "dialog",
@@ -82,7 +82,7 @@ export const dialogRecipe = defineSlotRecipe({
     content: {
       "--dialog-z-index": "zIndex.modal",
       bg: "gray.surface.bg",
-      border: "card",
+      border: "float",
       borderRadius: "l3",
       boxShadow: "lg",
       display: "flex",
